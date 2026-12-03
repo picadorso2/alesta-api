@@ -409,949 +409,1354 @@ const ENDPOINTS = [
 // 1. ANA ARAYÜZ (Modern Koyu Tasarım & Detaylı Kullanım Rehberi)
 // ==========================================
 app.get('/', (req, res) => {
+  const categories = [...new Set(ENDPOINTS.map((e) => e.kategori))];
+  const categoryCounts = categories.reduce((acc, cat) => {
+    acc[cat] = ENDPOINTS.filter((e) => e.kategori === cat).length;
+    return acc;
+  }, {});
+
+  const escapeHtml = (str = '') =>
+    String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
   res.status(200).send(`<!DOCTYPE html>
-<html lang="tr" class="scroll-smooth">
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${API_TITLE} | 36+ Yeni Nesil Türkçe REST & Görsel API Platformu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>${API_TITLE} — Türkçe REST &amp; PNG API</title>
+  <meta name="description" content="Discord botları ve web uygulamaları için ${ENDPOINTS.length} Türkçe REST ve doğrudan PNG görsel API servisi." />
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="apple-touch-icon" href="logo.jpg" />
-  <meta property="og:title" content="${API_TITLE} | Türkçe REST & Görsel API Platformu" />
-  <meta property="og:description" content="Discord Botları ve Web Uygulamaları için 36+ Yüksek Performanslı Türkçe REST ve Doğrudan PNG Görsel API" />
+  <meta property="og:title" content="${API_TITLE} — API Dokümantasyonu" />
+  <meta property="og:description" content="Discord botları ve web projeleri için JSON ve doğrudan PNG görsel API servisleri." />
   <meta property="og:image" content="${BASE_URL}/banner.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="${BASE_URL}/banner.png" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              400: '#818cf8',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-            },
-            discord: '#5865F2',
-          }
-        }
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-2: #18181c;
+      --code-bg: #070709;
+      --border: #232329;
+      --border-hover: #363640;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.12);
+      --discord: #5865f2;
+      --discord-hover: #4752c4;
+      --danger: #f43f5e;
+      --warn: #f59e0b;
+      --radius: 12px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    input {
+      font-family: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(9, 9, 11, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 440px) {
+      .status-pill {
+        display: none;
       }
     }
-  </script>
-  <style>
-    html, body {
-      max-width: 100vw;
-      overflow-x: hidden;
-      background-color: #07090e;
-      color: #f1f5f9;
-      -webkit-tap-highlight-color: transparent;
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
     }
-    .glass { background: rgba(15, 18, 30, 0.75); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); }
-    .glass-card { background: rgba(18, 22, 36, 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.06); }
-    .glass-card:hover { border-color: rgba(99, 102, 241, 0.4); transform: translateY(-2px); }
-    .glow-purple { box-shadow: 0 0 40px -10px rgba(99, 102, 241, 0.3); }
-    .glow-cyan { box-shadow: 0 0 40px -10px rgba(56, 189, 248, 0.3); }
-    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
-    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 999px; }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.35); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    button, a { touch-action: manipulation; }
+
+    .nav-desktop {
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-link {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 0.15s, background-color 0.15s;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-discord {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: var(--discord);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color 0.15s;
+    }
+
+    .btn-discord:hover {
+      background: var(--discord-hover);
+    }
+
+    .btn-menu {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .mobile-nav {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      padding: 12px 16px 16px;
+    }
+
+    .mobile-nav.open {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mobile-nav a {
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .mobile-nav a:active,
+    .mobile-nav a:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 40px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-content {
+      max-width: 720px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 5vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 0 0 24px;
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .base-url-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .base-url-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text);
+      min-width: 0;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .base-url-label {
+      color: var(--text-dim);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #052e16;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      transition: border-color 0.15s, background-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-hover);
+      background: #202026;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-meta strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Sections */
+    .section {
+      padding: 40px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section:last-of-type {
+      border-bottom: none;
+    }
+
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Search & Filter */
+    .search-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .input-field {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent);
+    }
+
+    .search-input {
+      padding-left: 38px;
+    }
+
+    .tabs-scroll {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 20px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .tabs-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .cat-btn:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+    }
+
+    .cat-btn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 600;
+    }
+
+    .cat-count {
+      font-size: 11px;
+      opacity: 0.7;
+    }
+
+    /* Endpoint Grid */
+    .endpoint-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .endpoint-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      min-width: 0;
+      transition: border-color 0.15s;
+    }
+
+    .endpoint-card:hover {
+      border-color: var(--border-hover);
+    }
+
+    .endpoint-card.hidden {
+      display: none;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .method-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .type-badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.12);
+      color: #38bdf8;
+    }
+
+    .new-badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--warn);
+    }
+
+    .cat-tag {
+      font-size: 11px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 150px;
+    }
+
+    .ep-path {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+      margin: 0;
+    }
+
+    .ep-desc {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .ep-params {
+      padding: 10px 12px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .ep-params-label {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-actions .btn-test {
+      flex: 1;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .card-actions .btn-test:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #052e16;
+    }
+
+    .empty-state {
+      display: none;
+      padding: 32px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+    }
+
+    /* Test Console */
+    .console-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .console-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .status-badge.ok {
+      color: var(--accent);
+      border-color: rgba(16, 185, 129, 0.35);
+      background: var(--accent-soft);
+    }
+
+    .status-badge.err {
+      color: var(--danger);
+      border-color: rgba(244, 63, 94, 0.35);
+      background: rgba(244, 63, 94, 0.1);
+    }
+
+    .status-badge.loading {
+      color: var(--warn);
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .console-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .console-url-input {
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+
+    .output-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .image-preview {
+      display: none;
+      padding: 16px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .image-preview.visible {
+      display: block;
+    }
+
+    .image-preview img,
+    .image-preview svg {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: inline-block;
+    }
+
+    pre.code-output {
+      margin: 0;
+      padding: 16px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #d4d4d8;
+      overflow-x: auto;
+      max-height: 420px;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Code Examples */
+    .code-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .code-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .code-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .code-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .code-panel.active {
+      display: flex;
+    }
+
+    .code-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 28px 0 36px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 640px) {
+      .container {
+        padding: 0 24px;
+      }
+
+      .base-url-box {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .section-head {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+
+      .search-wrap {
+        width: 300px;
+      }
+
+      .endpoint-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .console-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .console-bar {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .console-bar .input-field {
+        flex: 1;
+      }
+
+      .footer-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .nav-desktop {
+        display: flex;
+      }
+
+      .btn-menu,
+      .mobile-nav {
+        display: none !important;
+      }
+
+      .hero {
+        padding: 56px 0 44px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .endpoint-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-brand-500 selection:text-white pb-20 md:pb-0">
+<body>
 
-  <!-- Arka Plan Efektleri -->
-  <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
-    <div class="absolute -top-40 -left-40 w-72 sm:w-96 h-72 sm:h-96 bg-brand-600/20 rounded-full blur-[100px] sm:blur-[128px]"></div>
-    <div class="absolute top-1/3 -right-40 w-72 sm:w-96 h-72 sm:h-96 bg-sky-600/15 rounded-full blur-[110px] sm:blur-[140px]"></div>
-    <div class="absolute -bottom-40 left-1/3 w-72 sm:w-96 h-72 sm:h-96 bg-emerald-600/15 rounded-full blur-[100px] sm:blur-[130px]"></div>
-  </div>
-
-  <!-- Üst Menü (Navbar) -->
-  <header class="sticky top-0 z-50 glass border-b border-white/5">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
-      <a href="#" class="flex items-center gap-2.5 sm:gap-3.5 group shrink-0">
-        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-400 p-[1.5px] shadow-lg shadow-brand-500/25 group-hover:shadow-brand-500/50 transition duration-300">
-          <img src="logo.jpg" alt="ALESTA Logo" class="w-full h-full object-cover rounded-xl sm:rounded-2xl group-hover:scale-105 transition duration-300" />
-        </div>
-        <div>
-          <div class="flex items-center gap-1.5 sm:gap-2">
-            <span class="text-base sm:text-xl font-extrabold tracking-tight text-white">${API_TITLE}</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-brand-500/15 text-brand-400 border border-brand-500/30">v2.6 PNG</span>
-          </div>
-          <p class="text-[10px] sm:text-xs text-zinc-400 font-mono hidden sm:block">${BASE_URL}</p>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand">
+        <img src="logo.jpg" alt="${API_TITLE}" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">${API_TITLE}</span>
+          <span class="status-pill"><span class="status-dot"></span>Çevrimiçi</span>
         </div>
       </a>
 
-      <!-- Masaüstü Linkler -->
-      <nav class="hidden md:flex items-center gap-1 font-medium text-sm text-zinc-300">
-        <a href="#katalog" class="px-3 py-2 rounded-xl hover:text-white hover:bg-white/5 transition">API Kataloğu</a>
-        <a href="#detayli-kullanim" class="px-3 py-2 rounded-xl text-brand-400 bg-brand-500/10 border border-brand-500/20 font-bold hover:bg-brand-500/20 transition flex items-center gap-1.5">
-          <i class="fa-solid fa-book-bookmark text-xs"></i>
-          <span>Detaylı API Kullanımı</span>
-        </a>
-        <a href="#test-alani" class="px-3 py-2 rounded-xl hover:text-white hover:bg-white/5 transition">Canlı Konsol</a>
-        <a href="#rehber" class="px-3 py-2 rounded-xl hover:text-white hover:bg-white/5 transition">Kodlar</a>
-        <a href="#hakkimizda" class="px-3 py-2 rounded-xl hover:text-white hover:bg-white/5 transition">Hakkımızda</a>
+      <nav class="nav-desktop" aria-label="Ana menü">
+        <a href="#katalog" class="nav-link">Katalog</a>
+        <a href="#test-alani" class="nav-link">Test Konsolu</a>
+        <a href="#rehber" class="nav-link">Kod Örnekleri</a>
       </nav>
 
-      <!-- Sağ Aksiyonlar -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>36 API (Saf PNG Aktif)</span>
-        </div>
-        <a href="${DISCORD_URL}" target="_blank" class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl bg-discord hover:bg-[#4752c4] text-white text-xs sm:text-sm font-semibold shadow-lg shadow-discord/30 active:scale-95 transition shrink-0">
-          <i class="fa-brands fa-discord text-sm sm:text-base"></i>
-          <span class="hidden xs:inline sm:inline">Discord</span>
+      <div class="header-actions">
+        <a href="${DISCORD_URL}" target="_blank" rel="noopener" class="btn-discord">
+          <span>Discord</span>
         </a>
-        <!-- Mobil Hamburger Butonu -->
-        <button id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Menüyü Aç/Kapat" class="md:hidden w-10 h-10 rounded-xl glass border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white active:scale-95 transition cursor-pointer">
-          <i class="fa-solid fa-bars text-base" id="mobileMenuIcon"></i>
+        <button id="mobileMenuBtn" class="btn-menu" onclick="toggleMobileMenu()" aria-label="Menüyü aç" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         </button>
       </div>
     </div>
 
-    <!-- Mobil Açılır Menü (Drawer) -->
-    <div id="mobileMenuDropdown" class="hidden md:hidden border-t border-white/10 bg-[#090d18]/95 backdrop-blur-2xl px-4 py-4 space-y-2 transition-all duration-300 animate-fadeIn">
-      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/5 text-xs text-zinc-400 mb-2 font-mono">
-        <span class="truncate">${BASE_URL}</span>
-        <span class="text-emerald-400 flex items-center gap-1 font-bold shrink-0 ml-2"><i class="fa-solid fa-circle text-[8px] animate-pulse"></i> 36 PNG Online</span>
-      </div>
-      <a href="#katalog" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-zinc-200 hover:bg-white/5 active:bg-brand-600/20 transition">
-        <i class="fa-solid fa-layer-group text-brand-400 w-5"></i>
-        <span>API Kataloğu (36 Servis)</span>
-      </a>
-      <a href="#detayli-kullanim" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold text-brand-300 bg-brand-500/10 border border-brand-500/25 active:bg-brand-600/30 transition">
-        <i class="fa-solid fa-book-bookmark text-brand-400 w-5"></i>
-        <span>Detaylı API Kullanımı (Adım Adım Bot)</span>
-      </a>
-      <a href="#test-alani" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-zinc-200 hover:bg-white/5 active:bg-brand-600/20 transition">
-        <i class="fa-solid fa-terminal text-emerald-400 w-5"></i>
-        <span>İnteraktif Canlı Konsol</span>
-      </a>
-      <a href="#rehber" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-zinc-200 hover:bg-white/5 active:bg-brand-600/20 transition">
-        <i class="fa-solid fa-code text-indigo-400 w-5"></i>
-        <span>Hızlı Kod Örnekleri</span>
-      </a>
-      <a href="#hakkimizda" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-zinc-200 hover:bg-white/5 active:bg-brand-600/20 transition">
-        <i class="fa-solid fa-users text-sky-400 w-5"></i>
-        <span>Hakkımızda & Topluluk</span>
-      </a>
-      <div class="pt-2 border-t border-white/5">
-        <a href="${DISCORD_URL}" target="_blank" class="w-full py-3 rounded-xl bg-discord text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-discord/30 active:scale-95 transition">
-          <i class="fa-brands fa-discord text-base"></i>
-          <span>Discord Sunucumuza Katıl</span>
-        </a>
-      </div>
-    </div>
+    <nav id="mobileNav" class="mobile-nav" aria-label="Mobil menü">
+      <a href="#katalog" onclick="closeMobileMenu()">API Kataloğu (${ENDPOINTS.length})</a>
+      <a href="#test-alani" onclick="closeMobileMenu()">Canlı Test Konsolu</a>
+      <a href="#rehber" onclick="closeMobileMenu()">Kod Örnekleri</a>
+    </nav>
   </header>
 
-  <!-- Hero Bölümü -->
-  <section class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-12 sm:pb-16 text-center space-y-5 sm:space-y-7">
-    <div class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-300 text-[11px] sm:text-xs font-semibold">
-      <i class="fa-solid fa-sparkles text-brand-400"></i>
-      <span>36+ Yüksek Hızlı Türkçe REST & Doğrudan PNG Görsel API</span>
-    </div>
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-content">
+          <h1>${API_TITLE}</h1>
+          <p>Discord botları ve web uygulamaları için JSON veri ve doğrudan PNG görsel servisleri. Tüm endpointler CORS açık olarak çalışır.</p>
 
-    <!-- Tanıtım Banner Vitrini -->
-    <div class="max-w-4xl mx-auto px-1 sm:px-2">
-      <div class="relative rounded-2xl sm:rounded-3xl p-1 bg-gradient-to-r from-brand-500/40 via-sky-500/30 to-purple-600/40 shadow-xl sm:shadow-2xl shadow-brand-500/20 group overflow-hidden">
-        <div class="absolute inset-0 bg-gradient-to-r from-brand-500/20 via-sky-500/20 to-purple-500/20 blur-xl sm:blur-2xl opacity-75 group-hover:opacity-100 transition duration-700 pointer-events-none"></div>
-        <div class="relative rounded-[14px] sm:rounded-[22px] overflow-hidden bg-[#0a0d18] border border-white/10 shadow-inner">
-          <img src="banner.png" alt="ALESTA API Tanıtım Bannerı" class="w-full h-auto object-cover transform group-hover:scale-[1.01] transition duration-500 select-none block" />
+          <div class="base-url-box">
+            <div class="base-url-text">
+              <span class="base-url-label">Base URL</span>
+              <span>${BASE_URL}</span>
+            </div>
+            <button class="btn-primary" onclick="copyText('${BASE_URL}', 'Base URL kopyalandı')">
+              Kopyala
+            </button>
+          </div>
+
+          <div class="hero-meta">
+            <span><strong>${ENDPOINTS.length}</strong> Endpoint</span>
+            <span><strong>JSON &amp; PNG</strong> Çıktı</span>
+            <span><strong>CORS</strong> Açık</span>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Resmi v2.6 Güncelleme Afişi İndirme Çubuğu -->
-    <div class="max-w-4xl mx-auto px-1 sm:px-2">
-      <div class="glass p-3 sm:p-4 rounded-2xl border border-brand-500/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-pink-500/15 text-pink-400 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-bullhorn text-base"></i>
-          </div>
+    <section id="katalog" class="section">
+      <div class="container">
+        <div class="section-head">
           <div>
-            <h4 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-              <span>v2.6 Resmi Güncelleme & Tanıtım Afişi</span>
-              <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">1200x675 HD PNG</span>
-            </h4>
-            <p class="text-[11px] text-zinc-400">Sunucunuzda yenilikleri duyurabileceğiniz hazır Discord tanıtım görseli.</p>
+            <h2 class="section-title">API Kataloğu</h2>
+            <p class="section-sub">Endpoint seçip doğrudan tarayıcıdan test edebilir veya örnek bağlantıyı kopyalayabilirsiniz.</p>
+          </div>
+          <div class="search-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="searchInput" class="input-field search-input" placeholder="Endpoint ara (ör. deprem, level)" oninput="applyFilters()" />
           </div>
         </div>
-        <div class="flex items-center gap-2 w-full sm:w-auto">
-          <a href="guncelleme-duyuru.png" target="_blank" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-            <i class="fa-regular fa-eye"></i>
-            <span>Görüntüle</span>
-          </a>
-          <a href="guncelleme-duyuru.png" download="alesta-v2.6-guncelleme.png" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-pink-600 hover:from-brand-500 hover:to-pink-500 text-white text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-pink-500/25 active:scale-95">
-            <i class="fa-solid fa-download"></i>
-            <span>Afişi İndir</span>
-          </a>
-        </div>
-      </div>
-    </div>
 
-    <h1 class="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight text-white max-w-4xl mx-auto leading-tight pt-1">
-      Discord Botları ve Web İçin <br/>
-      <span class="bg-gradient-to-r from-brand-400 via-indigo-300 to-sky-400 bg-clip-text text-transparent">
-        Doğrudan PNG Görsel & JSON Altyapısı
-      </span>
-    </h1>
-
-    <p class="text-xs sm:text-base text-zinc-400 max-w-2xl mx-auto leading-relaxed px-2">
-      Görsel apilerde SVG görüntülenme sorunları tamamen çözüldü! Artık tüm karşılama, level, spotify ve banner kartları Discord uyumlu <strong>saf PNG</strong> formatında dönmektedir.
-    </p>
-
-    <!-- Base URL Kopyalama Çubuğu -->
-    <div class="max-w-2xl mx-auto p-1.5 sm:p-2 glass rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-2 shadow-2xl">
-      <div class="flex items-center gap-2 sm:gap-3 px-3 py-2 text-xs sm:text-sm font-mono text-zinc-300 truncate w-full sm:w-auto text-left">
-        <span class="text-zinc-500 select-none">Base URL:</span>
-        <span class="text-indigo-300 font-semibold truncate break-all">${BASE_URL}</span>
-      </div>
-      <button onclick="navigator.clipboard.writeText('${BASE_URL}'); alert('Base URL panoya kopyalandı!');" class="w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl bg-white text-zinc-900 hover:bg-zinc-200 text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer shrink-0 active:scale-95">
-        <i class="fa-regular fa-copy"></i>
-        <span>Adresi Kopyala</span>
-      </button>
-    </div>
-
-    <!-- İstatistik Kartları -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4 max-w-4xl mx-auto pt-4 sm:pt-6 text-left">
-      <div class="glass p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border-white/5 space-y-1">
-        <div class="text-zinc-400 text-[11px] sm:text-xs font-medium">Toplam Endpoint</div>
-        <div class="text-xl sm:text-3xl font-extrabold text-white">36 Aktif API</div>
-        <div class="text-[10px] sm:text-[11px] text-emerald-400 flex items-center gap-1"><i class="fa-solid fa-check"></i> Hepsi Çevrimiçi</div>
-      </div>
-      <div class="glass p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border-white/5 space-y-1">
-        <div class="text-zinc-400 text-[11px] sm:text-xs font-medium">Görsel Formatı</div>
-        <div class="text-xl sm:text-3xl font-extrabold text-white">Doğrudan PNG</div>
-        <div class="text-[10px] sm:text-[11px] text-pink-400">Discord %100 Uyumlu</div>
-      </div>
-      <div class="glass p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border-white/5 space-y-1">
-        <div class="text-zinc-400 text-[11px] sm:text-xs font-medium">Görsel Çember</div>
-        <div class="text-xl sm:text-3xl font-extrabold text-white">%100 Tam Uyum</div>
-        <div class="text-[10px] sm:text-[11px] text-sky-400">Sıfır Taşma / Kusursuz</div>
-      </div>
-      <div class="glass p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border-white/5 space-y-1">
-        <div class="text-zinc-400 text-[11px] sm:text-xs font-medium">CORS & Hız</div>
-        <div class="text-xl sm:text-3xl font-extrabold text-white">&lt; 25 ms</div>
-        <div class="text-[10px] sm:text-[11px] text-brand-400">Her Ortamdan Açık</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ======================================================== -->
-  <!-- ÖZEL BÖLÜM: DETAYLI API KULLANIMI (ADIM ADIM BOT REHBERİ) -->
-  <!-- ======================================================== -->
-  <section id="detayli-kullanim" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
-    <div class="text-center space-y-3 max-w-3xl mx-auto">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-500/15 text-brand-300 text-xs font-bold border border-brand-500/30">
-        <i class="fa-solid fa-graduation-cap text-brand-400"></i>
-        <span>Kapsamlı Entegrasyon Rehberi</span>
-      </div>
-      <h2 class="text-2xl sm:text-4xl font-black text-white tracking-tight">
-        Detaylı API Kullanımı & Adım Adım Bot Entegrasyonu
-      </h2>
-      <p class="text-xs sm:text-base text-zinc-400 leading-relaxed">
-        ALESTA SYSTEM API'lerini kendi Discord botunuza (<strong>discord.js v14</strong>) nasıl entegre edeceğinizi, hem JSON verilerini hem de doğrudan PNG kartlarını nasıl göndereceğinizi 5 temel adımda öğrenin.
-      </p>
-    </div>
-
-    <!-- 5 Adımlı Entegrasyon Kartları Akışı -->
-    <div class="space-y-6">
-
-      <!-- Adım 1 -->
-      <div class="glass rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-white/10 space-y-4 hover:border-brand-500/30 transition">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
-          <div class="flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-brand-600 text-white font-extrabold flex items-center justify-center text-sm shadow-lg shadow-brand-600/30">1</span>
-            <div>
-              <h3 class="text-base sm:text-lg font-bold text-white">Temel Bağlantı & Yerleşik Native Fetch Kullanımı</h3>
-              <p class="text-xs text-zinc-400">Node.js 18+ ile ek kütüphaneye ihtiyaç duymadan doğrudan istek atma.</p>
-            </div>
-          </div>
-          <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-white/5 text-zinc-300 self-start sm:self-auto">Kurulum Gerektirmez</span>
-        </div>
-        <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-          Tüm endpointlerimiz <code>https://pcord.xyz/apialestatr/&lt;endpoint&gt;</code> yapısında çalışır. Node.js 18 ve üzerinde global <code>fetch</code> fonksiyonu yerleşik olarak bulunur. Parametrelerde Türkçe karakter veya boşluk varsa mutlaka <code>encodeURIComponent()</code> ile sarmalayın.
-        </p>
-        <pre class="rounded-xl border border-zinc-800 bg-black/90 p-4 text-xs font-mono text-zinc-300 overflow-x-auto custom-scrollbar"><code>const BASE_URL = "https://pcord.xyz/apialestatr";
-
-// Örnek basit JSON isteği
-async function veriCek(endpoint, params = {}) {
-  const query = new URLSearchParams(params).toString();
-  const url = query ? \`\${BASE_URL}\${endpoint}?\${query}\` : \`\${BASE_URL}\${endpoint}\`;
-  
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(\`HTTP Hatası: \${response.status}\`);
-  return await response.json();
-}</code></pre>
-      </div>
-
-      <!-- Adım 2 -->
-      <div class="glass rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-white/10 space-y-4 hover:border-indigo-500/30 transition">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
-          <div class="flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-sm shadow-lg shadow-indigo-600/30">2</span>
-            <div>
-              <h3 class="text-base sm:text-lg font-bold text-white">JSON API'lerini Discord Embed Haline Getirme (Slash Komutu)</h3>
-              <p class="text-xs text-zinc-400">Deprem, Namaz, Hava Durumu, Espri ve Bilgi servislerini zengin mesaja dönüştürme.</p>
-            </div>
-          </div>
-          <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 self-start sm:self-auto">EmbedBuilder</span>
-        </div>
-        <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-          Örneğin bir <code>/deprem</code> veya <code>/hava</code> slash komutunda veriyi çektikten sonra <code>new EmbedBuilder()</code> nesnesi ile Discord kullanıcılarına şık bir mesaj sunabilirsiniz:
-        </p>
-        <pre class="rounded-xl border border-zinc-800 bg-black/90 p-4 text-xs font-mono text-emerald-400 overflow-x-auto custom-scrollbar"><code>import { EmbedBuilder } from 'discord.js';
-
-export async function execute(interaction) {
-  await interaction.deferReply();
-
-  try {
-    const res = await fetch('https://pcord.xyz/apialestatr/deprem?limit=1');
-    const data = await res.json();
-
-    if (!data.ok || !data.depremler?.length) {
-      return interaction.editReply('❌ Deprem verisi alınamadı.');
-    }
-
-    const son = data.depremler[0];
-    const embed = new EmbedBuilder()
-      .setColor('#ef4444')
-      .setTitle('🚨 Son Deprem Bildirimi (Kandilli & AFAD)')
-      .addFields(
-        { name: '📍 Konum / Bölge', value: son.yer, inline: false },
-        { name: '💥 Büyüklük', value: \`**\${son.buyukluk} ML**\`, inline: true },
-        { name: '📉 Derinlik', value: \`\${son.derinlik_km} km\`, inline: true },
-        { name: '🕒 Tarih & Saat', value: son.tarih, inline: true }
-      )
-      .setFooter({ text: 'ALESTA SYSTEM API', iconURL: 'https://pcord.xyz/apialestatr/logo.jpg' })
-      .setTimestamp();
-
-    await interaction.editReply({ embeds: [embed] });
-  } catch (error) {
-    await interaction.editReply('⚠️ API bağlantısı sırasında bir sorun oluştu.');
-  }
-}</code></pre>
-      </div>
-
-      <!-- Adım 3 -->
-      <div class="glass rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-white/10 space-y-4 hover:border-pink-500/30 transition">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
-          <div class="flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-pink-600 text-white font-extrabold flex items-center justify-center text-sm shadow-lg shadow-pink-600/30">3</span>
-            <div>
-              <h3 class="text-base sm:text-lg font-bold text-white">Doğrudan PNG Kartlarını Gönderme (AttachmentBuilder & Embed)</h3>
-              <p class="text-xs text-zinc-400">SVG görüntülenme sorunu yok! Doğrudan saf PNG dosyası olarak Discord Embed içine yerleştirme.</p>
-            </div>
-          </div>
-          <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-300 border border-pink-500/30 self-start sm:self-auto">Saf PNG Dosyası</span>
-        </div>
-        <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-          Görsel API'lerimiz (<code>/karsilama</code>, <code>/level</code>, <code>/spotify</code>, <code>/banner-kart</code>) artık varsayılan olarak doğrudan <strong>PNG Buffer</strong> döndürür. Bu sayede Discord botunuzda hem dosya eki olarak atabilir hem de doğrudan <code>embed.setImage('attachment://level.png')</code> içine gömebilirsiniz:
-        </p>
-        <pre class="rounded-xl border border-zinc-800 bg-black/90 p-4 text-xs font-mono text-zinc-300 overflow-x-auto custom-scrollbar"><code>import { AttachmentBuilder, EmbedBuilder } from 'discord.js';
-
-// Level kartı komut örneği (Doğrudan PNG)
-export async function rankKomutu(interaction) {
-  await interaction.deferReply();
-
-  const user = interaction.user;
-  const avatarUrl = user.displayAvatarURL({ extension: 'png', size: 256 });
-  
-  const apiUrl = \`https://pcord.xyz/apialestatr/level?isim=\${encodeURIComponent(user.username)}&level=18&xp=3420&max_xp=4500&rank=3&avatar=\${encodeURIComponent(avatarUrl)}\`;
-
-  const response = await fetch(apiUrl);
-  const buffer = Buffer.from(await response.arrayBuffer());
-  const attachment = new AttachmentBuilder(buffer, { name: 'level.png' });
-
-  const embed = new EmbedBuilder()
-    .setColor('#6366f1')
-    .setTitle(\`🏆 \${user.username} Seviye Kartı\`)
-    .setImage('attachment://level.png');
-
-  await interaction.editReply({
-    embeds: [embed],
-    files: [attachment]
-  });
-}</code></pre>
-      </div>
-
-      <!-- Adım 4 -->
-      <div class="glass rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-white/10 space-y-4 hover:border-emerald-500/30 transition">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
-          <div class="flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center text-sm shadow-lg shadow-emerald-600/30">4</span>
-            <div>
-              <h3 class="text-base sm:text-lg font-bold text-white">Canlı Sunucu Giriş-Çıkış Sistemi (guildMemberAdd Event)</h3>
-              <p class="text-xs text-zinc-400">Yeni üye katıldığında profil resmini tam çembere oturtarak PNG karşılama mesajı atma.</p>
-            </div>
-          </div>
-          <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 self-start sm:self-auto">Otomasyon</span>
-        </div>
-        <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-          Kullanıcının profil resmi çemberi API tarafında otomatik merkezlenir ve arka plan koruması ile çembere kusursuz oturur. Tek yapmanız gereken üye nesnesinden avatar URL'sini parametre olarak iletmektir:
-        </p>
-        <pre class="rounded-xl border border-zinc-800 bg-black/90 p-4 text-xs font-mono text-zinc-300 overflow-x-auto custom-scrollbar"><code>import { AttachmentBuilder } from 'discord.js';
-
-client.on('guildMemberAdd', async (member) => {
-  const kanal = member.guild.systemChannel || member.guild.channels.cache.find(c => c.name === 'hos-geldiniz');
-  if (!kanal) return;
-
-  try {
-    const avatar = member.user.displayAvatarURL({ extension: 'png', size: 256 });
-    const apiUrl = \`https://pcord.xyz/apialestatr/karsilama?isim=\${encodeURIComponent(member.user.username)}&sunucu=\${encodeURIComponent(member.guild.name)}&tip=giris&uye_sayisi=\${member.guild.memberCount}.%20Üye&avatar=\${encodeURIComponent(avatar)}\`;
-
-    const res = await fetch(apiUrl);
-    const buffer = Buffer.from(await res.arrayBuffer());
-    const attachment = new AttachmentBuilder(buffer, { name: 'karsilama.png' });
-
-    await kanal.send({
-      content: \`👋 Hoş geldin \${member}! Sunucumuz seninle birlikte **\${member.guild.memberCount}** kişi oldu!\`,
-      files: [attachment]
-    });
-  } catch (err) {
-    console.error('Karşılama kartı gönderilemedi:', err);
-  }
-});</code></pre>
-      </div>
-
-      <!-- Adım 5 -->
-      <div class="glass rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-white/10 space-y-4 hover:border-amber-500/30 transition">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
-          <div class="flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-amber-600 text-white font-extrabold flex items-center justify-center text-sm shadow-lg shadow-amber-600/30">5</span>
-            <div>
-              <h3 class="text-base sm:text-lg font-bold text-white">Hata Yönetimi & Zaman Aşımı (AbortSignal.timeout) Güvenliği</h3>
-              <p class="text-xs text-zinc-400">Ağ gecikmelerinde botun askıda kalmasını veya çökmesini engelleyin.</p>
-            </div>
-          </div>
-          <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/30 self-start sm:self-auto">Best Practice</span>
-        </div>
-        <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-          Büyük Discord botlarında dış isteklerin 3-5 saniye içinde yanıt vermemesi durumunda botun tıkanmaması için <code>signal: AbortSignal.timeout(5000)</code> kullanılması önerilir:
-        </p>
-        <pre class="rounded-xl border border-zinc-800 bg-black/90 p-4 text-xs font-mono text-amber-300 overflow-x-auto custom-scrollbar"><code>async function guvenliFetch(url) {
-  try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
-    if (!response.ok) throw new Error(\`Durum: \${response.status}\`);
-    return response;
-  } catch (err) {
-    if (err.name === 'TimeoutError') {
-      console.warn('API isteği zaman aşımına uğradı!');
-    }
-    return null;
-  }
-}</code></pre>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- Kategori & Arama Bölümü (API Kataloğu) -->
-  <section id="katalog" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-5 sm:space-y-6">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 border-b border-white/10 pb-4 sm:pb-6">
-      <div>
-        <h2 class="text-xl sm:text-3xl font-extrabold text-white">API Servis Kataloğu (36 Servis)</h2>
-        <p class="text-xs sm:text-sm text-zinc-400 mt-1">İhtiyacınız olan servisi filtreleyin, canlı test edin veya Discord botunuza ekleyin.</p>
-      </div>
-
-      <!-- Arama Kutusu -->
-      <div class="relative w-full md:w-80">
-        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
-        <input type="text" id="searchInput" placeholder="API ara (karsilama, level, spotify, deprem)..." onkeyup="filterEndpoints()" class="w-full bg-zinc-900/90 border border-zinc-800 rounded-xl pl-9 pr-4 py-2.5 sm:py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 transition" />
-      </div>
-    </div>
-
-    <!-- Kategori Butonları -->
-    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1" id="categoryTabs">
-      <button onclick="setCategory('hepsi')" class="cat-btn active px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white transition shrink-0 cursor-pointer whitespace-nowrap">
-        Tümü (36)
-      </button>
-      <button onclick="setCategory('Discord & Görsel')" class="cat-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400 hover:text-white hover:bg-zinc-800 transition shrink-0 cursor-pointer whitespace-nowrap">
-        🎨 Discord & Görsel (5 - Saf PNG)
-      </button>
-      <button onclick="setCategory('Bilgi & Kültür')" class="cat-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400 hover:text-white hover:bg-zinc-800 transition shrink-0 cursor-pointer whitespace-nowrap">
-        📚 Bilgi & Kültür (11)
-      </button>
-      <button onclick="setCategory('Finans & Ekonomi')" class="cat-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400 hover:text-white hover:bg-zinc-800 transition shrink-0 cursor-pointer whitespace-nowrap">
-        📈 Finans & Kripto (2)
-      </button>
-      <button onclick="setCategory('Araçlar & Yardımcılar')" class="cat-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400 hover:text-white hover:bg-zinc-800 transition shrink-0 cursor-pointer whitespace-nowrap">
-        🛠️ Araçlar & Yardımcılar (10)
-      </button>
-      <button onclick="setCategory('Eğlence & Sosyal')" class="cat-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400 hover:text-white hover:bg-zinc-800 transition shrink-0 cursor-pointer whitespace-nowrap">
-        🎭 Eğlence & Yaşam (8)
-      </button>
-    </div>
-
-    <!-- Endpoint Kartları Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4" id="endpointGrid">
-      ${ENDPOINTS.map((ep) => `
-        <div class="endpoint-card relative glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition-all duration-200" data-kategori="${ep.kategori}" data-path="${ep.path}" data-desc="${ep.description.toLowerCase()}">
-          ${ep.yeni ? `
-            <div class="absolute -top-2.5 -right-2 z-10 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-500 text-zinc-950 shadow-lg shadow-emerald-500/40 flex items-center gap-1 border border-emerald-200 select-none tracking-wider">
-              <i class="fa-solid fa-sparkles text-[8px]"></i> YENİ
-            </div>
-          ` : ''}
-          <div class="space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                ${ep.method}
-              </span>
-              <span class="text-[9px] sm:text-[10px] font-medium px-2 py-0.5 rounded-md bg-white/5 text-zinc-400 border border-white/5 truncate max-w-[140px]">
-                ${ep.kategori}
-              </span>
-            </div>
-
-            <div>
-              <div class="text-sm sm:text-base font-bold font-mono text-white flex items-center gap-1.5 flex-wrap">
-                <span class="break-all">${ep.path}</span>
-                ${ep.type === 'image' ? '<span class="text-[9px] text-pink-300 bg-pink-500/20 border border-pink-500/30 px-1.5 py-0.5 rounded font-sans font-bold">Saf PNG</span>' : ''}
-              </div>
-              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">${ep.description}</p>
-            </div>
-
-            <div class="p-2 sm:p-2.5 rounded-xl bg-black/40 border border-white/5 text-[10px] sm:text-[11px] font-mono text-zinc-400 space-y-1">
-              <div class="text-[9px] sm:text-[10px] uppercase font-bold text-zinc-500">Parametreler:</div>
-              <div class="text-zinc-300 break-words">${ep.params || 'Gerekli parametre yok'}</div>
-            </div>
-          </div>
-
-          <div class="pt-3 sm:pt-4 flex items-center gap-2 border-t border-white/5 mt-3 sm:mt-4">
-            <button onclick="quickTest('${ep.example}', '${ep.type}')" class="flex-1 py-2.5 sm:py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition active:scale-98">
-              <i class="fa-solid fa-play text-[10px]"></i>
-              <span>Canlı Test Et</span>
-            </button>
-            <button onclick="copyToClipboard('${ep.example}')" title="Örnek URL'yi Kopyala" class="py-2.5 sm:py-2 px-3.5 rounded-xl bg-white/5 hover:bg-white/10 active:bg-white/15 text-zinc-300 text-xs font-semibold flex items-center justify-center cursor-pointer transition active:scale-95 shrink-0">
-              <i class="fa-regular fa-clone"></i>
-            </button>
-          </div>
-        </div>
-      `).join('')}
-    </div>
-  </section>
-
-  <!-- Canlı Yanıt & Konsol Önizleme Bölümü -->
-  <section id="test-alani" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-4">
-    <div class="glass rounded-2xl sm:rounded-3xl p-4 sm:p-8 space-y-4 sm:space-y-6 border border-white/10 shadow-2xl">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4 sm:pb-5">
-        <div>
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-[11px] sm:text-xs font-bold border border-emerald-500/30">
-            <i class="fa-solid fa-terminal text-[10px]"></i>
-            <span>İnteraktif Test Konsolu</span>
-          </div>
-          <h3 class="text-lg sm:text-2xl font-extrabold text-white mt-1">Canlı API İsteği & Görsel / JSON Yanıtı</h3>
-        </div>
-        <div id="statusBadge" class="text-[11px] sm:text-xs font-mono px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 self-start sm:self-auto">
-          Hazır (İstek Bekleniyor)
-        </div>
-      </div>
-
-      <!-- URL Giriş Çubuğu -->
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-        <div class="relative w-full">
-          <input type="text" id="customUrlInput" value="${BASE_URL}/karsilama?isim=AlestaBot&sunucu=Alesta&tip=giris&uye_sayisi=100.%20Üye" class="w-full bg-black/60 border border-zinc-800 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-mono text-zinc-200 focus:outline-none focus:border-brand-500 transition" />
-        </div>
-        <button onclick="sendLiveRequest()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-zinc-950 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition shrink-0 active:scale-98">
-          <i class="fa-solid fa-bolt"></i>
-          <span>İstek Gönder</span>
-        </button>
-      </div>
-
-      <!-- Çıktı Görünümü (PNG / JSON) -->
-      <div class="space-y-2">
-        <div class="flex items-center justify-between text-[11px] sm:text-xs font-mono text-zinc-400">
-          <span>Yanıt (<span id="outputType">Henüz test edilmedi</span>):</span>
-          <button onclick="copyOutput()" class="text-brand-400 hover:underline cursor-pointer flex items-center gap-1 active:scale-95">
-            <i class="fa-regular fa-copy"></i> Kopyala
+        <div class="tabs-scroll" id="categoryTabs">
+          <button class="cat-btn active" onclick="setCategory('hepsi', this)">
+            Tümü <span class="cat-count">${ENDPOINTS.length}</span>
           </button>
+          ${categories
+            .map(
+              (cat) => `
+          <button class="cat-btn" onclick="setCategory('${escapeHtml(cat)}', this)">
+            ${escapeHtml(cat)} <span class="cat-count">${categoryCounts[cat]}</span>
+          </button>`
+            )
+            .join('')}
         </div>
 
-        <!-- Görsel Önizleme Alanı (PNG / SVG) -->
-        <div id="imagePreviewContainer" class="hidden p-3 sm:p-6 rounded-xl sm:rounded-2xl bg-black/70 border border-zinc-800 flex flex-col items-center justify-center min-h-[180px] sm:min-h-[220px]">
-          <div class="text-[10px] sm:text-xs text-zinc-400 mb-2 sm:mb-3 font-mono flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span>Canlı Görsel Önizlemesi (Doğrudan PNG):</span>
+        <div class="endpoint-grid" id="endpointGrid">
+          ${ENDPOINTS.map(
+            (ep) => `
+          <article class="endpoint-card" data-kategori="${escapeHtml(ep.kategori)}" data-search="${escapeHtml((ep.path + ' ' + ep.description + ' ' + (ep.params || '')).toLowerCase())}">
+            <div style="display:flex;flex-direction:column;gap:12px;min-width:0;">
+              <div class="card-top">
+                <div class="badge-row">
+                  <span class="method-badge">${escapeHtml(ep.method)}</span>
+                  <span class="type-badge">${ep.type === 'image' ? 'PNG' : 'JSON'}</span>
+                  ${ep.yeni ? '<span class="new-badge">Yeni</span>' : ''}
+                </div>
+                <span class="cat-tag">${escapeHtml(ep.kategori)}</span>
+              </div>
+
+              <div style="min-width:0;">
+                <h3 class="ep-path">${escapeHtml(ep.path)}</h3>
+                <p class="ep-desc">${escapeHtml(ep.description)}</p>
+              </div>
+
+              <div class="ep-params">
+                <span class="ep-params-label">Parametreler</span>
+                ${escapeHtml(ep.params || 'Yok')}
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button class="btn-test" onclick="quickTest('${escapeHtml(ep.example)}', '${ep.type}')">
+                Test Et
+              </button>
+              <button class="btn-secondary" onclick="copyText('${escapeHtml(ep.example)}', 'Örnek URL kopyalandı')" title="Örnek URL kopyala">
+                Kopyala
+              </button>
+            </div>
+          </article>`
+          ).join('')}
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          Arama kriterine uygun endpoint bulunamadı.
+        </div>
+      </div>
+    </section>
+
+    <section id="test-alani" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Canlı Test Konsolu</h2>
+            <p class="section-sub">Herhangi bir endpoint adresini girip gerçek zamanlı JSON veya PNG yanıtını görün.</p>
           </div>
-          <div id="imageRenderArea" class="max-w-full overflow-x-auto flex items-center justify-center rounded-xl shadow-2xl p-2 bg-[#090b14]/50 border border-white/5"></div>
         </div>
 
-        <!-- JSON Önizleme Alanı -->
-        <pre id="testOutput" class="rounded-xl sm:rounded-2xl border border-zinc-800 bg-black/90 p-3 sm:p-5 text-[11px] sm:text-xs font-mono text-emerald-400 overflow-x-auto min-h-[140px] sm:min-h-[160px] max-h-[360px] sm:max-h-[480px] custom-scrollbar leading-relaxed">Bir endpointin yanındaki "Canlı Test Et" butonuna tıklayın veya yukarıdan URL girip "İstek Gönder" butonuna basın...</pre>
+        <div class="console-card">
+          <div class="console-header">
+            <span style="font-size:13px;color:var(--text-muted);font-weight:500;">İstek URL</span>
+            <span id="statusBadge" class="status-badge">Hazır</span>
+          </div>
+
+          <div class="console-bar">
+            <input type="url" id="customUrlInput" class="input-field console-url-input" value="${BASE_URL}/deprem?limit=3" aria-label="Test edilecek API URL" />
+            <button class="btn-primary" onclick="sendLiveRequest()">
+              İstek Gönder
+            </button>
+          </div>
+
+          <div class="output-toolbar">
+            <span>Yanıt: <strong id="outputType" style="color:var(--text);">Bekleniyor</strong></span>
+            <button class="btn-secondary" style="min-height:32px;padding:0 10px;font-size:12px;" onclick="copyOutput()">
+              Yanıtı Kopyala
+            </button>
+          </div>
+
+          <div id="imagePreviewContainer" class="image-preview">
+            <div id="imageRenderArea"></div>
+          </div>
+
+          <pre id="testOutput" class="code-output">Test etmek için yukarıdaki bir karttan "Test Et" butonuna basın veya adres girip "İstek Gönder"e tıklayın.</pre>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Hızlı Kod Parçacıkları (Rehber) -->
-  <section id="rehber" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-4 sm:space-y-6">
-    <div class="text-center space-y-2 max-w-3xl mx-auto">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 text-brand-300 text-[11px] sm:text-xs font-bold border border-brand-500/20">
-        <i class="fa-solid fa-code"></i>
-        <span>Hızlı Kod Örnekleri</span>
-      </div>
-      <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Çoklu Dil ve Araç Desteği</h2>
-      <p class="text-xs sm:text-sm text-zinc-400 px-2">Discord.js v14, Python, JavaScript ve cURL için hazır şablonlar.</p>
-    </div>
+    <section id="rehber" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Kod Örnekleri</h2>
+            <p class="section-sub">Discord.js v14, Python, JavaScript ve cURL ile hızlı entegrasyon.</p>
+          </div>
+        </div>
 
-    <div class="glass rounded-2xl sm:rounded-3xl p-4 sm:p-8 space-y-4 border border-white/10 shadow-2xl">
-      <div class="flex items-center gap-2 border-b border-white/10 pb-3 sm:pb-4 overflow-x-auto no-scrollbar">
-        <button onclick="switchCodeTab('discord-js')" id="tab-discord-js" class="code-tab active px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold bg-discord text-white transition cursor-pointer shrink-0 whitespace-nowrap">
-          <i class="fa-brands fa-discord mr-1.5"></i> Discord.js v14
-        </button>
-        <button onclick="switchCodeTab('python')" id="tab-python" class="code-tab px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400 hover:text-white transition cursor-pointer shrink-0 whitespace-nowrap">
-          <i class="fa-brands fa-python mr-1.5"></i> Python
-        </button>
-        <button onclick="switchCodeTab('javascript')" id="tab-javascript" class="code-tab px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400 hover:text-white transition cursor-pointer shrink-0 whitespace-nowrap">
-          <i class="fa-brands fa-js mr-1.5"></i> JavaScript
-        </button>
-        <button onclick="switchCodeTab('curl')" id="tab-curl" class="code-tab px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400 hover:text-white transition cursor-pointer shrink-0 whitespace-nowrap">
-          <i class="fa-solid fa-terminal mr-1.5"></i> cURL
-        </button>
-      </div>
+        <div class="code-card">
+          <div class="code-tabs">
+            <button class="cat-btn active" id="tab-discord-js" onclick="switchCodeTab('discord-js')">Discord.js v14</button>
+            <button class="cat-btn" id="tab-python" onclick="switchCodeTab('python')">Python</button>
+            <button class="cat-btn" id="tab-javascript" onclick="switchCodeTab('javascript')">JavaScript</button>
+            <button class="cat-btn" id="tab-curl" onclick="switchCodeTab('curl')">cURL</button>
+          </div>
 
-      <!-- Discord.js v14 -->
-      <div id="code-discord-js" class="code-block space-y-3">
-        <p class="text-xs text-zinc-400">Doğrudan PNG olarak gelen Karşılama kartını gönderme:</p>
-        <pre class="rounded-2xl border border-zinc-800 bg-black/90 p-5 text-xs font-mono text-zinc-200 overflow-x-auto leading-relaxed custom-scrollbar"><code>import { AttachmentBuilder } from 'discord.js';
+          <div id="code-discord-js" class="code-panel active">
+            <div class="code-panel-head">
+              <span>JSON veri çekme ve doğrudan PNG kartı gönderme (Node.js 18+):</span>
+              <button class="btn-secondary" style="min-height:32px;padding:0 10px;font-size:12px;" onclick="copyCode('pre-discord-js')">Kodu Kopyala</button>
+            </div>
+            <pre id="pre-discord-js" class="code-output"><code>import { AttachmentBuilder, EmbedBuilder } from 'discord.js';
 
-const res = await fetch('${BASE_URL}/karsilama?isim=Ahmet&sunucu=Alesta&tip=giris');
-const buffer = Buffer.from(await res.arrayBuffer());
+// 1. JSON API örneği (/deprem)
+const res = await fetch('${BASE_URL}/deprem?limit=1');
+const data = await res.json();
+if (data.ok && data.depremler?.length) {
+  const son = data.depremler[0];
+  const embed = new EmbedBuilder()
+    .setTitle('Son Deprem')
+    .setDescription(\`\${son.yer} — \${son.buyukluk} ML\`);
+  await interaction.reply({ embeds: [embed] });
+}
+
+// 2. Doğrudan PNG görsel örneği (/karsilama)
+const imgRes = await fetch('${BASE_URL}/karsilama?isim=Ahmet&sunucu=Alesta&tip=giris');
+const buffer = Buffer.from(await imgRes.arrayBuffer());
 const file = new AttachmentBuilder(buffer, { name: 'karsilama.png' });
+await interaction.followUp({ files: [file] });</code></pre>
+          </div>
 
-await interaction.reply({
-  content: '🎉 Hoş geldin!',
-  files: [file]
-});</code></pre>
-      </div>
-
-      <!-- Python -->
-      <div id="code-python" class="code-block hidden space-y-3">
-        <p class="text-xs text-zinc-400">Python ile PNG kartını diske kaydetme veya Discord webhook'a atma:</p>
-        <pre class="rounded-2xl border border-zinc-800 bg-black/90 p-5 text-xs font-mono text-zinc-200 overflow-x-auto leading-relaxed custom-scrollbar"><code>import requests
+          <div id="code-python" class="code-panel">
+            <div class="code-panel-head">
+              <span>Python requests ile JSON okuma ve PNG kaydetme:</span>
+              <button class="btn-secondary" style="min-height:32px;padding:0 10px;font-size:12px;" onclick="copyCode('pre-python')">Kodu Kopyala</button>
+            </div>
+            <pre id="pre-python" class="code-output"><code>import requests
 
 BASE_URL = "${BASE_URL}"
 
-# Karşılama Kartını doğrudan PNG olarak indir
-res = requests.get(f"{BASE_URL}/karsilama?isim=Ahmet&sunucu=Alesta")
+# JSON isteği
+deprem = requests.get(f"{BASE_URL}/deprem?limit=1", timeout=5).json()
+print(deprem)
+
+# PNG görsel indirme
+img = requests.get(f"{BASE_URL}/karsilama?isim=Ahmet&sunucu=Alesta", timeout=5)
 with open("karsilama.png", "wb") as f:
-    f.write(res.content)
-print("PNG Kartı başarıyla indirildi!")</code></pre>
-      </div>
-
-      <!-- JavaScript -->
-      <div id="code-javascript" class="code-block hidden space-y-3">
-        <p class="text-xs text-zinc-400">Modern Node.js (18+) veya tarayıcı içi <code>fetch</code> kullanımı:</p>
-        <pre class="rounded-2xl border border-zinc-800 bg-black/90 p-5 text-xs font-mono text-zinc-200 overflow-x-auto leading-relaxed custom-scrollbar"><code>// Hava Durumu Verisi Çekme
-async function getirHava(sehir) {
-  const res = await fetch(\`${BASE_URL}/hava?sehir=\${sehir}\`);
-  const data = await res.json();
-  console.log(\`\${data.sehir}: \${data.sicaklik}\${data.birim} (\${data.durum} \${data.ikon})\`);
-}
-
-getirHava('istanbul');</code></pre>
-      </div>
-
-      <!-- cURL -->
-      <div id="code-curl" class="code-block hidden space-y-3">
-        <p class="text-xs text-zinc-400">Terminalden doğrudan PNG görselini indirme:</p>
-        <pre class="rounded-2xl border border-zinc-800 bg-black/90 p-5 text-xs font-mono text-zinc-200 overflow-x-auto leading-relaxed custom-scrollbar"><code># Karşılama Kartını PNG olarak kaydet
-curl -s "${BASE_URL}/karsilama?isim=Ali" -o karsilama.png
-
-# Spotify Kartını PNG olarak kaydet
-curl -s "${BASE_URL}/spotify?sarki=Duman" -o spotify.png</code></pre>
-      </div>
-    </div>
-  </section>
-
-  <!-- Hakkımızda Bölümü & Discord Daveti -->
-  <section id="hakkimizda" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-      <div class="space-y-6">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-300 text-xs font-bold border border-indigo-500/20">
-          <i class="fa-solid fa-users"></i>
-          <span>Biz Kimiz?</span>
-        </div>
-        <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
-          ALESTA SYSTEM <br/>
-          <span class="bg-gradient-to-r from-brand-400 to-sky-400 bg-clip-text text-transparent">
-            Geliştiriciler İçin Kesintisiz API Çözümleri
-          </span>
-        </h2>
-        <p class="text-zinc-400 text-sm sm:text-base leading-relaxed">
-          ALESTA SYSTEM; Discord bot sahipleri, bağımsız yazılımcılar ve web projeleri için ihtiyaç duyulan tüm temel ve dinamik veri servislerini tek bir çatı altında toplayan yüksek performanslı bir Türkçe API platformudur.
-        </p>
-        <div class="space-y-3">
-          <div class="flex items-start gap-3">
-            <div class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-              <i class="fa-solid fa-check text-xs"></i>
-            </div>
-            <div>
-              <h4 class="text-sm font-bold text-white">36+ Ücretsiz & Kesintisiz Endpoint</h4>
-              <p class="text-xs text-zinc-400">Tüm endpointler CORS koruması olmadan dilediğiniz her ortamdan doğrudan tüketilebilir.</p>
-            </div>
+    f.write(img.content)</code></pre>
           </div>
-          <div class="flex items-start gap-3">
-            <div class="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
-              <i class="fa-solid fa-bolt text-xs"></i>
+
+          <div id="code-javascript" class="code-panel">
+            <div class="code-panel-head">
+              <span>Native fetch ile hava durumu verisi çekme:</span>
+              <button class="btn-secondary" style="min-height:32px;padding:0 10px;font-size:12px;" onclick="copyCode('pre-javascript')">Kodu Kopyala</button>
             </div>
-            <div>
-              <h4 class="text-sm font-bold text-white">Akıllı Bellek İçi Önbellek (Caching)</h4>
-              <p class="text-xs text-zinc-400">Kandilli, AFAD, Diyanet ve döviz kurları akıllı önbellek ile 0ms hızında yanıtlanır.</p>
-            </div>
+            <pre id="pre-javascript" class="code-output"><code>const res = await fetch('${BASE_URL}/hava?sehir=istanbul', {
+  signal: AbortSignal.timeout(5000)
+});
+const data = await res.json();
+console.log(data);</code></pre>
           </div>
-          <div class="flex items-start gap-3">
-            <div class="w-6 h-6 rounded-lg bg-pink-500/15 text-pink-400 flex items-center justify-center shrink-0 mt-0.5">
-              <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+
+          <div id="code-curl" class="code-panel">
+            <div class="code-panel-head">
+              <span>Terminal üzerinden JSON ve PNG testi:</span>
+              <button class="btn-secondary" style="min-height:32px;padding:0 10px;font-size:12px;" onclick="copyCode('pre-curl')">Kodu Kopyala</button>
             </div>
-            <div>
-              <h4 class="text-sm font-bold text-white">Doğrudan PNG Çıktısı (Resvg Motoru)</h4>
-              <p class="text-xs text-zinc-400">Profil resmini çembere tam oturtan Karşılama, Level, Spotify ve Banner kartlarını saf PNG olarak üretir.</p>
-            </div>
+            <pre id="pre-curl" class="code-output"><code># JSON yanıtı
+curl -s "${BASE_URL}/deprem?limit=1"
+
+# PNG kartı kaydetme
+curl -s "${BASE_URL}/karsilama?isim=Ali&sunucu=Alesta" -o karsilama.png</code></pre>
           </div>
         </div>
       </div>
+    </section>
+  </main>
 
-      <!-- Discord Sunucusu Özel Kartı -->
-      <div class="relative glass rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-discord/30 glow-purple space-y-4 sm:space-y-6 overflow-hidden">
-        <div class="absolute -right-12 -top-12 w-48 h-48 bg-discord/20 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div class="flex items-center gap-3.5 sm:gap-4">
-          <div class="w-13 h-13 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-discord/20 p-1 border border-discord/40 shadow-lg shadow-discord/30 flex items-center justify-center shrink-0 overflow-hidden">
-            <img src="logo.jpg" alt="Alesta Logo" class="w-full h-full object-cover rounded-lg sm:rounded-xl" />
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-discord/20 text-indigo-300 border border-discord/40">Resmi Topluluk</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Aktif</span>
-            </div>
-            <h3 class="text-base sm:text-xl font-extrabold text-white mt-1">ALESTA Discord Sunucusu</h3>
-            <p class="text-xs text-zinc-400">Geliştiriciler ve bot sahipleri bir arada!</p>
-          </div>
-        </div>
-
-        <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-          Yeni API özellikleri önermek, botunuzu tanıtırken destek almak, güncellemelerden anında haberdar olmak ve diğer geliştiricilerle yardımlaşmak için Discord sunucumuza hemen katılın!
-        </p>
-
-        <div class="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-black/40 border border-white/5 space-y-1.5 sm:space-y-2">
-          <div class="flex items-center justify-between text-[11px] sm:text-xs text-zinc-400">
-            <span>Davet Bağlantısı:</span>
-            <span class="text-emerald-400 flex items-center gap-1 font-semibold"><i class="fa-solid fa-circle text-[8px] animate-pulse"></i> Sınırsız / Aktif</span>
-          </div>
-          <div class="text-xs font-mono text-indigo-300 font-bold break-all">${DISCORD_URL}</div>
-        </div>
-
-        <a href="${DISCORD_URL}" target="_blank" class="w-full py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-discord hover:bg-[#4752c4] active:bg-[#3c45a5] text-white font-bold text-xs sm:text-base flex items-center justify-center gap-2.5 shadow-xl shadow-discord/30 transition active:scale-98">
-          <i class="fa-brands fa-discord text-lg sm:text-xl"></i>
-          <span>Discord Sunucusuna Katıl</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="mt-auto border-t border-white/5 bg-black/60 py-8 sm:py-10 pb-24 md:pb-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 text-center sm:text-left">
-      <div class="flex items-center gap-2.5">
-        <img src="logo.jpg" alt="ALESTA" class="w-6 h-6 rounded-lg object-cover border border-white/10" />
-        <span class="font-bold text-zinc-300">${API_TITLE}</span>
-        <span>— Tüm Hakları Saklıdır © 2026</span>
-      </div>
-      <div class="flex items-center justify-center gap-4 flex-wrap">
-        <a href="#katalog" class="hover:text-zinc-300 transition py-1">API Kataloğu</a>
-        <a href="#detayli-kullanim" class="hover:text-zinc-300 transition py-1">Entegrasyon</a>
-        <a href="#hakkimizda" class="hover:text-zinc-300 transition py-1">Hakkımızda</a>
-        <a href="${DISCORD_URL}" target="_blank" class="hover:text-discord transition flex items-center gap-1 py-1">
-          <i class="fa-brands fa-discord"></i> Discord
-        </a>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>${API_TITLE} &middot; ${BASE_URL}</div>
+      <div class="footer-links">
+        <a href="#katalog">Katalog</a>
+        <a href="#test-alani">Test Konsolu</a>
+        <a href="#rehber">Kod Örnekleri</a>
+        <a href="${DISCORD_URL}" target="_blank" rel="noopener">Discord</a>
       </div>
     </div>
   </footer>
 
-  <!-- Sabit Mobil Alt Gezinme Çubuğu -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#090d18]/95 backdrop-blur-xl border-t border-white/10 px-2 py-2 flex items-center justify-around text-center shadow-2xl">
-    <a href="#katalog" class="flex flex-col items-center gap-1 text-zinc-400 hover:text-brand-400 active:scale-90 transition px-2 py-1">
-      <i class="fa-solid fa-layer-group text-sm"></i>
-      <span class="text-[10px] font-medium">API'ler</span>
-    </a>
-    <a href="#detayli-kullanim" class="flex flex-col items-center gap-1 text-zinc-400 hover:text-brand-400 active:scale-90 transition px-2 py-1">
-      <i class="fa-solid fa-book-bookmark text-sm"></i>
-      <span class="text-[10px] font-medium">Bot Rehberi</span>
-    </a>
-    <a href="#test-alani" class="flex flex-col items-center gap-1 text-zinc-400 hover:text-emerald-400 active:scale-90 transition px-2 py-1">
-      <i class="fa-solid fa-bolt text-sm"></i>
-      <span class="text-[10px] font-medium">Canlı Test</span>
-    </a>
-    <a href="${DISCORD_URL}" target="_blank" class="flex flex-col items-center gap-1 text-zinc-400 hover:text-discord active:scale-90 transition px-2 py-1">
-      <i class="fa-brands fa-discord text-sm"></i>
-      <span class="text-[10px] font-medium">Discord</span>
-    </a>
-  </nav>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Yüzen Yukarı Çık Butonu -->
-  <button id="scrollTopBtn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="fixed right-4 bottom-20 md:bottom-6 z-40 w-11 h-11 rounded-2xl glass border border-white/10 text-white shadow-xl flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 active:scale-90 hover:bg-white/10">
-    <i class="fa-solid fa-arrow-up text-xs"></i>
-  </button>
-
-  <!-- İstemci Tarafı JavaScript -->
   <script>
-    const BASE_URL = window.location.origin;
+    const LIVE_BASE = '${BASE_URL}';
+    let activeCategory = 'hepsi';
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, msg) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(msg || 'Panoya kopyalandı');
+      }).catch(() => {
+        showToast('Kopyalama başarısız');
+      });
+    }
 
     function toggleMobileMenu() {
-      const menu = document.getElementById('mobileMenuDropdown');
-      const icon = document.getElementById('mobileMenuIcon');
-      if (menu.classList.contains('hidden')) {
-        menu.classList.remove('hidden');
-        icon.className = 'fa-solid fa-xmark text-lg text-rose-400';
-      } else {
-        menu.classList.add('hidden');
-        icon.className = 'fa-solid fa-bars text-base';
-      }
+      const nav = document.getElementById('mobileNav');
+      const btn = document.getElementById('mobileMenuBtn');
+      const isOpen = nav.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     }
 
-    window.addEventListener('scroll', () => {
-      const btn = document.getElementById('scrollTopBtn');
-      if (window.scrollY > 300) {
-        btn.classList.remove('opacity-0', 'pointer-events-none');
-        btn.classList.add('opacity-100');
-      } else {
-        btn.classList.add('opacity-0', 'pointer-events-none');
-        btn.classList.remove('opacity-100');
-      }
-    });
-
-    function setCategory(cat) {
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        btn.classList.remove('bg-brand-600', 'text-white');
-        btn.classList.add('bg-zinc-900', 'text-zinc-400');
-      });
-      event.target.classList.remove('bg-zinc-900', 'text-zinc-400');
-      event.target.classList.add('bg-brand-600', 'text-white');
-
-      const cards = document.querySelectorAll('.endpoint-card');
-      cards.forEach(card => {
-        if (cat === 'hepsi' || card.getAttribute('data-kategori') === cat) {
-          card.classList.remove('hidden');
-        } else {
-          card.classList.add('hidden');
-        }
-      });
+    function closeMobileMenu() {
+      const nav = document.getElementById('mobileNav');
+      const btn = document.getElementById('mobileMenuBtn');
+      nav.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
     }
 
-    function filterEndpoints() {
+    function setCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll('#categoryTabs .cat-btn').forEach((el) => el.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      applyFilters();
+    }
+
+    function applyFilters() {
       const query = document.getElementById('searchInput').value.toLowerCase().trim();
       const cards = document.querySelectorAll('.endpoint-card');
-      cards.forEach(card => {
-        const path = card.getAttribute('data-path').toLowerCase();
-        const desc = card.getAttribute('data-desc').toLowerCase();
-        if (path.includes(query) || desc.includes(query)) {
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const cardCat = card.getAttribute('data-kategori');
+        const haystack = card.getAttribute('data-search') || '';
+        const matchesCat = activeCategory === 'hepsi' || cardCat === activeCategory;
+        const matchesQuery = !query || haystack.includes(query);
+
+        if (matchesCat && matchesQuery) {
           card.classList.remove('hidden');
+          visibleCount++;
         } else {
           card.classList.add('hidden');
         }
       });
+
+      document.getElementById('emptyState').style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    function resolveFetchUrl(rawUrl) {
+      if (rawUrl.startsWith(LIVE_BASE) && window.location.hostname !== 'pcord.xyz') {
+        return rawUrl.replace(LIVE_BASE, '') || '/';
+      }
+      return rawUrl;
     }
 
     function quickTest(exampleUrl, type) {
       document.getElementById('customUrlInput').value = exampleUrl;
-      const testArea = document.getElementById('test-alani');
-      testArea.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('test-alani').scrollIntoView({ behavior: 'smooth' });
       sendLiveRequest(type);
     }
 
     async function sendLiveRequest(forcedType) {
-      const url = document.getElementById('customUrlInput').value.trim();
+      const rawUrl = document.getElementById('customUrlInput').value.trim();
+      if (!rawUrl) return;
+
+      const fetchUrl = resolveFetchUrl(rawUrl);
       const statusBadge = document.getElementById('statusBadge');
       const testOutput = document.getElementById('testOutput');
       const imageContainer = document.getElementById('imagePreviewContainer');
       const imageRender = document.getElementById('imageRenderArea');
       const outputType = document.getElementById('outputType');
 
-      statusBadge.textContent = 'İstek Gönderiliyor...';
-      statusBadge.className = 'text-xs font-mono px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 animate-pulse';
+      statusBadge.textContent = 'İstek gönderiliyor...';
+      statusBadge.className = 'status-badge loading';
       testOutput.textContent = 'Yanıt bekleniyor...';
-      imageContainer.classList.add('hidden');
+      imageContainer.classList.remove('visible');
+      imageRender.innerHTML = '';
 
       const startTime = performance.now();
 
       try {
-        const res = await fetch(url);
+        const res = await fetch(fetchUrl);
         const duration = Math.round(performance.now() - startTime);
         const contentType = res.headers.get('content-type') || '';
 
-        statusBadge.textContent = \`HTTP \${res.status} (\${duration} ms)\`;
-        statusBadge.className = res.ok 
-          ? 'text-xs font-mono px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400' 
-          : 'text-xs font-mono px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400';
+        statusBadge.textContent = \`HTTP \${res.status} · \${duration} ms\`;
+        statusBadge.className = res.ok ? 'status-badge ok' : 'status-badge err';
 
-        if (contentType.includes('image') || contentType.includes('svg') || forcedType === 'image') {
+        if (contentType.includes('image') || contentType.includes('svg') || (forcedType === 'image' && res.ok)) {
           if (contentType.includes('svg')) {
-            outputType.textContent = 'Görsel / SVG Verisi';
+            outputType.textContent = 'SVG';
             const svgText = await res.text();
             testOutput.textContent = svgText;
             imageRender.innerHTML = svgText;
           } else {
-            outputType.textContent = 'Doğrudan PNG Görsel Dosyası';
+            outputType.textContent = 'PNG';
             const blob = await res.blob();
             const blobUrl = URL.createObjectURL(blob);
-            testOutput.textContent = \`[Doğrudan Saf PNG Görseli - Boyut: \${blob.size} Bayt - Content-Type: image/png]\`;
-            imageRender.innerHTML = \`<img src="\${blobUrl}" alt="PNG Önizleme" class="max-w-full rounded-xl shadow-2xl block" />\`;
+            testOutput.textContent = \`[PNG Görsel · \${blob.size} bayt · \${contentType || 'image/png'}]\`;
+            imageRender.innerHTML = \`<img src="\${blobUrl}" alt="PNG Önizleme" />\`;
           }
-          imageContainer.classList.remove('hidden');
+          imageContainer.classList.add('visible');
         } else {
-          outputType.textContent = 'JSON Verisi';
-          const jsonText = await res.text();
+          outputType.textContent = 'JSON';
+          const text = await res.text();
           try {
-            const parsed = JSON.parse(jsonText);
-            testOutput.textContent = JSON.stringify(parsed, null, 2);
+            testOutput.textContent = JSON.stringify(JSON.parse(text), null, 2);
           } catch {
-            testOutput.textContent = jsonText;
+            testOutput.textContent = text;
           }
         }
       } catch (err) {
-        statusBadge.textContent = 'Bağlantı Hatası';
-        statusBadge.className = 'text-xs font-mono px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400';
+        statusBadge.textContent = 'Hata';
+        statusBadge.className = 'status-badge err';
+        outputType.textContent = 'Bağlantı Hatası';
         testOutput.textContent = 'Hata: ' + err.message;
       }
     }
 
     function switchCodeTab(tabId) {
-      document.querySelectorAll('.code-tab').forEach(b => {
-        b.classList.remove('bg-discord', 'text-white', 'bg-brand-600');
-        b.classList.add('bg-zinc-900', 'text-zinc-400');
-      });
-      document.getElementById('tab-' + tabId).classList.remove('bg-zinc-900', 'text-zinc-400');
-      document.getElementById('tab-' + tabId).classList.add('bg-brand-600', 'text-white');
-
-      document.querySelectorAll('.code-block').forEach(el => el.classList.add('hidden'));
-      document.getElementById('code-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.code-tabs .cat-btn').forEach((b) => b.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      document.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
+      document.getElementById('code-' + tabId).classList.add('active');
     }
 
-    function copyToClipboard(text) {
-      navigator.clipboard.writeText(text);
-      alert('Kopyalandı: ' + text);
+    function copyCode(preId) {
+      const text = document.getElementById(preId).textContent;
+      copyText(text, 'Kod panoya kopyalandı');
     }
 
     function copyOutput() {
       const text = document.getElementById('testOutput').textContent;
-      navigator.clipboard.writeText(text);
-      alert('Çıktı panoya kopyalandı!');
+      copyText(text, 'Yanıt panoya kopyalandı');
     }
   </script>
 </body>
