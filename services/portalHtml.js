@@ -151,54 +151,25 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
       gap: 12px;
     }
 
-    /* Alesta harflerinin tam etrafında (konturunda) akan ince RGB şerit */
-    @keyframes rgbStrokeFlow {
+    /* Alesta yazısı — ince, keskin, yansımasız akıcı RGB */
+    @keyframes rgbFlow {
       0% { background-position: 0% 50%; }
       100% { background-position: 200% 50%; }
     }
 
     .rgb-led {
-      position: relative;
       display: inline-block;
-      color: #ffffff;
-      z-index: 1;
-    }
-
-    .rgb-led::before {
-      content: attr(data-text);
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: linear-gradient(90deg, #ff2e7e, #38bdf8, #10b981, #f59e0b, #8b5cf6, #ff2e7e);
+      background: linear-gradient(90deg, #ff4d8d, #38bdf8, #34d399, #fbbf24, #a78bfa, #ff4d8d);
       background-size: 200% 100%;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      -webkit-text-stroke: 4px transparent;
-      animation: rgbStrokeFlow 3.5s linear infinite;
-      pointer-events: none;
-    }
-
-    .rgb-led::after {
-      content: attr(data-text);
-      position: absolute;
-      inset: 0;
-      z-index: -2;
-      background: linear-gradient(90deg, #ff2e7e, #38bdf8, #10b981, #f59e0b, #8b5cf6, #ff2e7e);
-      background-size: 200% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      -webkit-text-stroke: 7px transparent;
-      filter: blur(8px);
-      opacity: 0.45;
-      animation: rgbStrokeFlow 3.5s linear infinite;
-      pointer-events: none;
+      animation: rgbFlow 5s linear infinite;
     }
 
     .services-clean {
       display: inline-block;
-      color: #cbd5e1;
+      color: #f1f5f9;
       font-weight: 700;
     }
 
