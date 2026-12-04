@@ -651,6 +651,49 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
       color: var(--text-dim);
     }
 
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preset-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.14s;
+      white-space: nowrap;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .preset-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
     /* Request Bar */
     .request-bar {
       padding: 12px 20px;
@@ -1190,6 +1233,7 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
               <span class="param-builder-title">Parametreler</span>
               <span id="epParams" class="param-raw-note">${escapeHtml(defaultEp.params || 'Parametre gerekmiyor')}</span>
             </div>
+            <div id="presetBar" class="preset-bar" style="display:none;"></div>
             <div id="paramGrid" class="param-grid"></div>
           </div>
 
@@ -1316,6 +1360,82 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
       durum: ['caliyor', 'durakladi']
     };
 
+    const ENDPOINT_PRESETS = {
+      '/karsilama': [
+        {
+          label: 'Hoş Geldin (HG) · Uzay',
+          params: { tip: 'giris', tema: 'uzay', isim: 'Ahmet', etiket: '@ahmet', sunucu: 'ALESTA', uye_sayisi: '150. Üye', avatar: LIVE_BASE + '/logo.jpg', arkaplan: '', mesaj: '', format: 'png' }
+        },
+        {
+          label: 'Güle Güle (BB) · Kızıl',
+          params: { tip: 'cikis', tema: 'kizil', isim: 'Özgür Yılmaz', etiket: '@ozgur', sunucu: 'ALESTA', uye_sayisi: '149 Üye', avatar: LIVE_BASE + '/logo.jpg', arkaplan: '', mesaj: '', format: 'png' }
+        },
+        {
+          label: 'Neon Tema',
+          params: { tip: 'giris', tema: 'neon', isim: 'Kaan Demir', etiket: '@kaandemir', sunucu: 'CYBER ARENA', uye_sayisi: '512. Üye', avatar: '', arkaplan: '', mesaj: 'Aramıza hoş geldin, kuralları okumayı unutma!', format: 'png' }
+        },
+        {
+          label: 'Altın VIP',
+          params: { tip: 'giris', tema: 'altin', isim: 'Alesta VIP', etiket: '@vip', sunucu: 'ALESTA LOUNGE', uye_sayisi: '88. Üye', avatar: LIVE_BASE + '/logo.jpg', arkaplan: '', mesaj: '', format: 'png' }
+        },
+        {
+          label: 'Minimal',
+          params: { tip: 'giris', tema: 'minimal', isim: 'Deniz Kaya', etiket: '', sunucu: 'DEV STUDIO', uye_sayisi: '340. Üye', avatar: '', arkaplan: '', mesaj: '', format: 'png' }
+        },
+        {
+          label: 'Özel Arka Planlı',
+          params: { tip: 'giris', tema: 'uzay', isim: 'Deniz Kaya', etiket: '@denizkaya', sunucu: 'ALESTA GAMING', uye_sayisi: '340. Üye', avatar: LIVE_BASE + '/logo.jpg', arkaplan: LIVE_BASE + '/banner.png', mesaj: '', format: 'png' }
+        }
+      ],
+      '/level': [
+        { label: 'Standart Rank', params: { isim: 'Caner', level: '24', xp: '3420', max_xp: '5000', rank: '2', avatar: LIVE_BASE + '/logo.jpg', format: 'png' } },
+        { label: 'Zirve #1', params: { isim: 'Alesta Pro', level: '99', xp: '9500', max_xp: '10000', rank: '1', avatar: LIVE_BASE + '/logo.jpg', format: 'png' } }
+      ],
+      '/spotify': [
+        { label: 'Çalıyor', params: { sarki: 'Beni Kendinden Kurtar', sanatci: 'Duman', album: 'Seni Kendime Sakladım', sure: '03:45', gecen: '01:32', yuzde: '41', durum: 'caliyor', kapak: LIVE_BASE + '/logo.jpg', format: 'png' } },
+        { label: 'Durakladı', params: { sarki: 'Gülpembe', sanatci: 'Barış Manço', album: 'Sözüm Meclisten Dışarı', sure: '05:10', gecen: '02:50', yuzde: '55', durum: 'durakladi', kapak: '', format: 'png' } }
+      ],
+      '/banner-kart': [
+        { label: 'İndigo', params: { baslik: 'YENİ GÜNCELLEME', altBaslik: 'v2.5 ile tüm görsel kartlar yenilendi!', etiket: 'DUYURU', tema: 'indigo', format: 'png' } },
+        { label: 'Emerald', params: { baslik: 'ETKİNLİK BAŞLADI', altBaslik: 'Sunucumuzda ödüllü turnuva aktif!', etiket: 'AKTİF', tema: 'emerald', format: 'png' } },
+        { label: 'Rose', params: { baslik: 'BAKIM BİLDİRİMİ', altBaslik: 'Sistem kısa süreli bakıma alınacaktır.', etiket: 'ÖNEMLİ', tema: 'rose', format: 'png' } }
+      ]
+    };
+
+    function renderPresets(ep) {
+      const bar = document.getElementById('presetBar');
+      const list = ENDPOINT_PRESETS[ep.path];
+      if (!list || !list.length) {
+        bar.style.display = 'none';
+        bar.innerHTML = '';
+        return;
+      }
+      bar.style.display = 'flex';
+      bar.innerHTML = '<span class="preset-label">Hazır Şablonlar</span>' +
+        list.map((p, idx) =>
+          '<button type="button" class="preset-btn ' + (idx === 0 ? 'active' : '') + '" onclick="applyPreset(' + idx + ', this)">' + p.label + '</button>'
+        ).join('');
+    }
+
+    function applyPreset(idx, btnEl) {
+      const list = ENDPOINT_PRESETS[currentEndpoint.path];
+      if (!list || !list[idx]) return;
+      const preset = list[idx];
+
+      document.querySelectorAll('#presetBar .preset-btn').forEach((b) => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      document.querySelectorAll('#paramGrid [data-param]').forEach((el) => {
+        const k = el.getAttribute('data-param');
+        if (Object.prototype.hasOwnProperty.call(preset.params, k)) {
+          el.value = preset.params[k];
+        }
+      });
+
+      rebuildUrlFromParams();
+      sendLiveRequest(currentEndpoint.type);
+    }
+
     function openSidebar() {
       document.getElementById('sidebar').classList.add('open');
       document.getElementById('sidebarBackdrop').classList.add('open');
@@ -1367,6 +1487,7 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
     }
 
     function renderParamBuilder(ep) {
+      renderPresets(ep);
       const grid = document.getElementById('paramGrid');
       const keys = parseParamKeys(ep);
       if (!keys.length) {
