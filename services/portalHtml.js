@@ -1570,7 +1570,7 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
           '<div class="ep-gallery">' +
           presets.map((p, idx) => {
             const imgSrc = buildRelativeEndpointUrl(ep.path, p.params);
-            return '<button type="button" class="ep-gallery-card" onclick="applyGalleryPreset(\'' + ep.path + '\', ' + idx + ')">' +
+            return '<button type="button" class="ep-gallery-card" data-gallery-path="' + ep.path + '" data-gallery-idx="' + idx + '">' +
               '<img class="ep-gallery-thumb" loading="lazy" src="' + imgSrc + '" alt="' + p.label + '" />' +
               '<div class="ep-gallery-meta"><span>' + p.label + '</span><span>Stüdyoda Aç →</span></div>' +
               '</button>';
@@ -1584,6 +1584,13 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
         '</div>';
 
       drawer.innerHTML = html;
+      drawer.querySelectorAll('.ep-gallery-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const p = card.getAttribute('data-gallery-path');
+          const i = parseInt(card.getAttribute('data-gallery-idx'), 10);
+          applyGalleryPreset(p, i);
+        });
+      });
       drawer.setAttribute('data-loaded', '1');
     }
 
