@@ -410,10 +410,6 @@ const ENDPOINTS = [
 // ==========================================
 app.get('/', (req, res) => {
   const categories = [...new Set(ENDPOINTS.map((e) => e.kategori))];
-  const categoryCounts = categories.reduce((acc, cat) => {
-    acc[cat] = ENDPOINTS.filter((e) => e.kategori === cat).length;
-    return acc;
-  }, {});
 
   const escapeHtml = (str = '') =>
     String(str)
@@ -429,21 +425,25 @@ app.get('/', (req, res) => {
       path: ep.path,
       kategori: ep.kategori,
       description: ep.description,
+      params: ep.params || '',
       example: ep.example,
       type: ep.type,
+      yeni: Boolean(ep.yeni),
     }))
   ).replace(/</g, '\\u003c');
+
+  const defaultEp = ENDPOINTS.find((e) => e.path === '/deprem') || ENDPOINTS[0];
 
   res.status(200).send(`<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>${API_TITLE} — API Dokümantasyonu</title>
-  <meta name="description" content="Discord botları ve web uygulamaları için ${ENDPOINTS.length} Türkçe REST ve doğrudan PNG görsel API servisi." />
+  <title>${API_TITLE} — API Referansı</title>
+  <meta name="description" content="Discord botları ve web uygulamaları için ${ENDPOINTS.length} Türkçe REST ve PNG görsel API servisi." />
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="apple-touch-icon" href="logo.jpg" />
-  <meta property="og:title" content="${API_TITLE} — API Dokümantasyonu" />
+  <meta property="og:title" content="${API_TITLE} — API Referansı" />
   <meta property="og:description" content="Discord botları ve web projeleri için JSON ve PNG API servisleri." />
   <meta property="og:image" content="${BASE_URL}/banner.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -452,26 +452,25 @@ app.get('/', (req, res) => {
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #111318;
-      --surface: #181b22;
-      --surface-2: #1f232c;
-      --code-bg: #0c0e12;
-      --border: #262b36;
-      --border-hover: #384050;
-      --text: #e5e7eb;
-      --text-muted: #9ca3af;
-      --text-dim: #6b7280;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --accent-soft: rgba(59, 130, 246, 0.12);
-      --green: #22c55e;
-      --green-soft: rgba(34, 197, 94, 0.12);
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.12);
-      --red: #ef4444;
-      --red-soft: rgba(239, 68, 68, 0.12);
+      --bg: #09090b;
+      --bg-sidebar: #0c0c0f;
+      --bg-elevated: #111115;
+      --bg-code: #060608;
+      --border: #1e1e24;
+      --border-strong: #2e2e38;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-dim: #63636e;
+      --white: #ffffff;
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.12);
+      --blue: #60a5fa;
+      --blue-dim: rgba(96, 165, 250, 0.12);
+      --red: #f87171;
+      --red-dim: rgba(248, 113, 113, 0.12);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251, 191, 36, 0.12);
       --radius: 8px;
-      --ease: cubic-bezier(0.16, 1, 0.3, 1);
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -480,17 +479,17 @@ app.get('/', (req, res) => {
 
     html {
       scroll-behavior: smooth;
-      -webkit-text-size-adjust: 100%;
       color-scheme: dark;
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
       margin: 0;
       padding: 0;
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: var(--font-sans);
-      font-size: 14.5px;
+      font-size: 14px;
       line-height: 1.6;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
@@ -510,111 +509,317 @@ app.get('/', (req, res) => {
 
     input { font-family: inherit; }
 
-    .container {
+    /* App Shell Layout */
+    .shell {
+      display: flex;
+      min-height: 100vh;
       width: 100%;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 16px;
     }
 
-    @keyframes shimmer {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(250%); }
-    }
-
-    /* Header */
-    .site-header {
-      position: sticky;
+    /* Sidebar (Desktop fixed, Mobile drawer) */
+    .sidebar {
+      position: fixed;
       top: 0;
-      z-index: 50;
-      background: rgba(17, 19, 24, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      left: 0;
+      bottom: 0;
+      width: 272px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 80;
+      transform: translateX(-100%);
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .header-inner {
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 70;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    .sidebar-head {
+      height: 54px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 58px;
-      gap: 12px;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       min-width: 0;
-      flex: 1;
-      overflow: hidden;
     }
 
     .brand-logo {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
       object-fit: cover;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       flex-shrink: 0;
     }
 
     .brand-name {
       font-weight: 600;
-      font-size: 14.5px;
+      font-size: 13.5px;
       letter-spacing: -0.015em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .nav-desktop {
+    .sidebar-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-close:hover {
+      background: var(--bg-elevated);
+      color: var(--text);
+    }
+
+    .sidebar-search {
+      padding: 12px 14px 8px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .sidebar-input::placeholder { color: var(--text-dim); font-size: 13px; }
+    .sidebar-input:focus { border-color: var(--border-strong); }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px 24px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .nav-group {
+      margin-bottom: 16px;
+    }
+
+    .nav-group-title {
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: left;
+      transition: background-color 0.12s, color 0.12s;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--bg-elevated);
+      color: var(--white);
+      font-weight: 500;
+    }
+
+    .nav-item.hidden { display: none; }
+
+    .nav-item-path {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nav-item-type {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    /* Main Column */
+    .main-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 54px;
+      padding: 0 16px;
+      background: rgba(9, 9, 11, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .topbar-brand-mobile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-breadcrumb {
       display: none;
       align-items: center;
-      gap: 4px;
-    }
-
-    .nav-link {
-      padding: 6px 11px;
-      border-radius: 6px;
-      font-size: 13.5px;
-      font-weight: 500;
+      gap: 8px;
+      font-size: 13px;
       color: var(--text-muted);
-      transition: color 0.15s, background-color 0.15s;
     }
 
-    .nav-link:hover {
+    .topbar-breadcrumb strong {
       color: var(--text);
-      background: var(--surface-2);
+      font-weight: 500;
+      font-family: var(--font-mono);
     }
 
-    .header-actions {
+    .topbar-right {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
     }
 
-    .cmd-trigger {
-      display: inline-flex;
+    .status-dot-wrap {
+      display: none;
       align-items: center;
       gap: 6px;
-      height: 34px;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-right: 4px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
       padding: 0 10px;
       border-radius: 6px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--bg-elevated);
       color: var(--text-muted);
       font-size: 12.5px;
+      font-weight: 500;
       transition: border-color 0.15s, color 0.15s;
+      white-space: nowrap;
     }
 
-    .cmd-trigger:hover {
-      border-color: var(--border-hover);
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
       color: var(--text);
     }
 
-    .cmd-trigger-label { display: none; }
+    .btn-ghost.copied {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--green);
+    }
+
+    .btn-run {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 6px;
+      background: var(--white);
+      color: #09090b;
+      font-size: 13px;
+      font-weight: 600;
+      transition: opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-run:hover { opacity: 0.88; }
 
     .kbd {
       display: none;
@@ -627,651 +832,409 @@ app.get('/', (req, res) => {
       color: var(--text-dim);
     }
 
-    .btn-header {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 34px;
-      padding: 0 12px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 500;
-      transition: border-color 0.15s, background-color 0.15s;
+    /* Content */
+    .content {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 28px 16px 56px;
     }
 
-    .btn-header:hover {
-      border-color: var(--border-hover);
-      background: var(--surface-2);
-    }
-
-    .btn-menu {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-    }
-
-    .mobile-nav-wrap {
-      display: grid;
-      grid-template-rows: 0fr;
-      opacity: 0;
-      transition: grid-template-rows 0.24s var(--ease), opacity 0.2s var(--ease);
-      border-top: 1px solid transparent;
-    }
-
-    .mobile-nav-wrap.open {
-      grid-template-rows: 1fr;
-      opacity: 1;
-      border-top-color: var(--border);
-    }
-
-    .mobile-nav-inner {
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding: 0 16px;
-    }
-
-    .mobile-nav-wrap.open .mobile-nav-inner {
-      padding: 10px 16px 14px;
-    }
-
-    .mobile-nav-inner a {
-      padding: 10px 12px;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
-    .mobile-nav-inner a:hover,
-    .mobile-nav-inner a:active {
-      background: var(--surface-2);
-      color: var(--text);
-    }
-
-    /* Intro / Base URL */
-    .intro {
-      padding: 36px 0 32px;
+    .doc-intro {
+      padding-bottom: 28px;
       border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
     }
 
-    .intro-inner {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .intro h1 {
+    .doc-intro h1 {
       margin: 0 0 8px;
-      font-size: clamp(24px, 4vw, 32px);
-      font-weight: 700;
+      font-size: clamp(22px, 4vw, 28px);
+      font-weight: 600;
       letter-spacing: -0.025em;
-      line-height: 1.2;
     }
 
-    .intro p {
-      margin: 0;
+    .doc-intro p {
+      margin: 0 0 18px;
       color: var(--text-muted);
-      max-width: 600px;
       font-size: 14.5px;
+      max-width: 620px;
     }
 
-    .base-url-box {
+    .base-row {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding: 6px;
-      max-width: 600px;
-      background: var(--surface);
+      padding: 6px 6px 6px 12px;
+      background: var(--bg-elevated);
       border: 1px solid var(--border);
       border-radius: var(--radius);
     }
 
-    .base-url-text {
+    .base-url-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .base-url-val::-webkit-scrollbar { display: none; }
+
+    /* Endpoint Explorer (Active Reference + Playground) */
+    .explorer {
+      margin-bottom: 40px;
+    }
+
+    .explorer-head {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .explorer-title-row {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
-      padding: 6px 10px;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--text);
-      min-width: 0;
-      overflow-x: auto;
-      white-space: nowrap;
-      scrollbar-width: none;
     }
 
-    .base-url-text::-webkit-scrollbar { display: none; }
-
-    .base-url-label {
-      color: var(--text-dim);
-      font-size: 11.5px;
-      font-weight: 600;
-      user-select: none;
-      flex-shrink: 0;
-    }
-
-    .intro-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .intro-meta strong {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    /* Buttons */
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 38px;
-      padding: 0 16px;
-      border-radius: 6px;
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
-      transition: background-color 0.15s;
-      white-space: nowrap;
-    }
-
-    .btn-primary:hover { background: var(--accent-hover); }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 36px;
-      padding: 0 12px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 12.5px;
-      font-weight: 500;
-      transition: border-color 0.15s, color 0.15s;
-      white-space: nowrap;
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--border-hover);
-      color: var(--text);
-    }
-
-    .btn-secondary.copied {
-      border-color: rgba(34, 197, 94, 0.5);
-      color: var(--green);
-    }
-
-    /* Sections */
-    .section {
-      padding: 36px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .section:last-of-type { border-bottom: none; }
-
-    .section-head {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-    }
-
-    .section-sub {
-      margin: 4px 0 0;
-      font-size: 13.5px;
-      color: var(--text-muted);
-    }
-
-    /* Search & Filter */
-    .search-wrap {
-      position: relative;
-      width: 100%;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-dim);
-      pointer-events: none;
-    }
-
-    .input-field {
-      width: 100%;
-      min-height: 40px;
-      padding: 8px 12px;
-      border-radius: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 16px;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    .input-field::placeholder { color: var(--text-dim); }
-    .input-field:focus { border-color: var(--accent); }
-    .search-input { padding-left: 36px; }
-
-    .tabs-scroll {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 18px;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-
-    .tabs-scroll::-webkit-scrollbar { display: none; }
-
-    .cat-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 34px;
-      padding: 0 12px;
-      border-radius: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 12.5px;
-      font-weight: 500;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
-    }
-
-    .cat-btn:hover {
-      border-color: var(--border-hover);
-      color: var(--text);
-    }
-
-    .cat-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    .cat-count {
-      font-size: 11px;
-      opacity: 0.75;
-    }
-
-    /* Endpoint Grid */
-    .endpoint-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    .endpoint-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      min-width: 0;
-      transition: border-color 0.15s, background-color 0.15s;
-    }
-
-    .endpoint-card:hover {
-      border-color: var(--border-hover);
-      background: #1b1f27;
-    }
-
-    .endpoint-card.hidden { display: none; }
-
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .badge-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .method-badge {
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      background: var(--green-soft);
-      color: var(--green);
-    }
-
-    .type-badge {
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 500;
-      background: var(--accent-soft);
-      color: #60a5fa;
-    }
-
-    .new-badge {
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 10px;
-      font-weight: 600;
-      background: var(--amber-soft);
-      color: var(--amber);
-    }
-
-    .cat-tag {
-      font-size: 11px;
-      color: var(--text-dim);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 140px;
-    }
-
-    .ep-path {
-      font-family: var(--font-mono);
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      word-break: break-word;
-      margin: 0;
-    }
-
-    .ep-desc {
-      margin: 5px 0 0;
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    .ep-params {
-      padding: 8px 10px;
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--text-muted);
-      word-break: break-word;
-    }
-
-    .ep-params-label {
-      display: block;
-      font-family: var(--font-sans);
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-dim);
-      margin-bottom: 2px;
-    }
-
-    .card-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .btn-test {
-      flex: 1;
-      min-height: 36px;
-      padding: 0 12px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: background-color 0.15s, border-color 0.15s;
-    }
-
-    .btn-test:hover {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .empty-state {
-      display: none;
-      padding: 32px 16px;
-      text-align: center;
-      color: var(--text-muted);
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-      font-size: 13.5px;
-    }
-
-    /* Test Console */
-    .console-card {
-      position: relative;
-      overflow: hidden;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .console-progress {
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 2px;
-      overflow: hidden;
-      opacity: 0;
-    }
-
-    .console-progress.active { opacity: 1; }
-
-    .console-progress::after {
-      content: '';
-      display: block;
-      width: 40%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
-      animation: shimmer 1.1s infinite linear;
-    }
-
-    .console-header {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      align-self: flex-start;
-      padding: 4px 9px;
+    .method-tag {
+      padding: 2px 7px;
       border-radius: 5px;
       font-family: var(--font-mono);
-      font-size: 12px;
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--green-dim);
+      color: var(--green);
     }
 
-    .status-badge.ok { color: var(--green); border-color: rgba(34, 197, 94, 0.35); background: var(--green-soft); }
-    .status-badge.err { color: var(--red); border-color: rgba(239, 68, 68, 0.35); background: var(--red-soft); }
-    .status-badge.loading { color: var(--amber); border-color: rgba(245, 158, 11, 0.35); background: var(--amber-soft); }
+    .explorer-path {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--white);
+      word-break: break-word;
+    }
 
-    .console-bar {
+    .type-tag {
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--blue-dim);
+      color: var(--blue);
+    }
+
+    .explorer-desc {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Params Table */
+    .params-box {
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .params-header {
+      padding: 8px 12px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .params-body {
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text);
+      word-break: break-word;
+      background: var(--bg);
+    }
+
+    /* Interactive Request Panel */
+    .playground {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-elevated);
+      overflow: hidden;
+    }
+
+    .playground-bar {
       display: flex;
       flex-direction: column;
       gap: 8px;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .console-url-input {
+    .url-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 6px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      color: var(--text);
       font-family: var(--font-mono);
-      font-size: 13.5px;
-      background: var(--code-bg);
+      font-size: 16px;
+      outline: none;
     }
 
-    .output-toolbar {
+    .url-input:focus { border-color: var(--border-strong); }
+
+    .playground-tabs-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12px;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
+      padding: 0 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      flex-wrap: wrap;
     }
 
-    .image-preview {
-      display: none;
+    .pg-tabs {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .pg-tabs::-webkit-scrollbar { display: none; }
+
+    .pg-tab {
+      padding: 10px 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .pg-tab:hover { color: var(--text); }
+
+    .pg-tab.active {
+      color: var(--white);
+      border-bottom-color: var(--white);
+    }
+
+    .pg-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+    }
+
+    .status-pill {
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .status-pill.ok { color: var(--green); border-color: rgba(16, 185, 129, 0.35); background: var(--green-dim); }
+    .status-pill.err { color: var(--red); border-color: rgba(248, 113, 113, 0.35); background: var(--red-dim); }
+    .status-pill.loading { color: var(--amber); border-color: rgba(251, 191, 36, 0.35); background: var(--amber-dim); }
+
+    .pg-body {
+      background: var(--bg-code);
       padding: 14px;
-      background: var(--code-bg);
+    }
+
+    .pg-panel { display: none; }
+    .pg-panel.active { display: block; }
+
+    .image-box {
+      display: none;
+      margin-bottom: 12px;
+      padding: 12px;
       border: 1px solid var(--border);
       border-radius: 6px;
+      background: var(--bg);
       text-align: center;
       overflow-x: auto;
     }
 
-    .image-preview.visible { display: block; }
+    .image-box.visible { display: block; }
 
-    .image-preview img,
-    .image-preview svg {
+    .image-box img,
+    .image-box svg {
       max-width: 100%;
       height: auto;
       border-radius: 6px;
       display: inline-block;
     }
 
-    pre.code-output {
+    pre.code-pre {
       margin: 0;
-      padding: 14px;
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
       font-family: var(--font-mono);
       font-size: 12.5px;
-      line-height: 1.55;
-      color: #d1d5db;
+      line-height: 1.6;
+      color: #d4d4d8;
       overflow-x: auto;
-      max-height: 400px;
+      max-height: 380px;
       max-width: 100%;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: thin;
-      scrollbar-color: var(--border-hover) transparent;
+      scrollbar-color: var(--border-strong) transparent;
     }
 
     .json-key { color: #93c5fd; }
-    .json-str { color: #86efac; }
+    .json-str { color: #6ee7b7; }
     .json-num { color: #fcd34d; }
     .json-bool { color: #fca5a5; }
-    .json-null { color: #9ca3af; }
+    .json-null { color: #71717a; }
 
-    /* Code Examples */
-    .code-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
+    /* Endpoint Index List (No Card Grid!) */
+    .index-section {
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+
+    .index-head {
       display: flex;
       flex-direction: column;
       gap: 12px;
+      margin-bottom: 16px;
     }
 
-    .code-tabs {
+    .index-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .filter-row {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
     }
 
-    .code-panel {
-      display: none;
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .filter-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.12s;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .filter-btn.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--bg);
+    }
+
+    .endpoint-list {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .ep-row {
+      display: flex;
       flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.12s;
+    }
+
+    .ep-row:last-child { border-bottom: none; }
+    .ep-row:hover { background: var(--bg-elevated); }
+    .ep-row.hidden { display: none; }
+
+    .ep-row-main {
+      display: flex;
+      align-items: baseline;
       gap: 10px;
       min-width: 0;
+      flex-wrap: wrap;
     }
 
-    .code-panel.active { display: flex; }
+    .ep-row-path {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--white);
+      word-break: break-word;
+    }
 
-    .code-panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+    .ep-row-desc {
       font-size: 13px;
       color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .ep-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .empty-row {
+      display: none;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 13px;
     }
 
     /* Footer */
-    .site-footer {
-      padding: 24px 0 32px;
+    .doc-footer {
+      margin-top: 40px;
+      padding-top: 20px;
       border-top: 1px solid var(--border);
-      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
       color: var(--text-dim);
     }
 
-    .footer-inner {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      align-items: flex-start;
-    }
-
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .footer-links a:hover { color: var(--text); }
+    .doc-footer a:hover { color: var(--text-muted); }
 
     /* Command Palette */
     .cmd-backdrop {
       position: fixed;
       inset: 0;
       z-index: 120;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.72);
       backdrop-filter: blur(4px);
       display: none;
       align-items: flex-start;
@@ -1283,12 +1246,12 @@ app.get('/', (req, res) => {
 
     .cmd-dialog {
       width: 100%;
-      max-width: 540px;
-      background: var(--surface);
-      border: 1px solid var(--border-hover);
+      max-width: 520px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
       border-radius: 10px;
       overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
     }
 
     .cmd-input-row {
@@ -1309,8 +1272,6 @@ app.get('/', (req, res) => {
       min-width: 0;
     }
 
-    .cmd-input::placeholder { color: var(--text-dim); }
-
     .cmd-list {
       max-height: 320px;
       overflow-y: auto;
@@ -1322,14 +1283,14 @@ app.get('/', (req, res) => {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 9px 12px;
+      gap: 10px;
+      padding: 8px 10px;
       border-radius: 6px;
       text-align: left;
     }
 
     .cmd-item:hover,
-    .cmd-item.selected { background: var(--surface-2); }
+    .cmd-item.selected { background: rgba(255, 255, 255, 0.06); }
 
     .cmd-item-left {
       min-width: 0;
@@ -1342,7 +1303,7 @@ app.get('/', (req, res) => {
       font-family: var(--font-mono);
       font-size: 13px;
       font-weight: 600;
-      color: var(--text);
+      color: var(--white);
     }
 
     .cmd-item-desc {
@@ -1353,32 +1314,23 @@ app.get('/', (req, res) => {
       text-overflow: ellipsis;
     }
 
-    .cmd-empty {
-      padding: 20px 12px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-dim);
-    }
-
     /* Toast */
     .toast {
       position: fixed;
       bottom: 20px;
       left: 50%;
-      transform: translateX(-50%) translateY(14px);
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border-hover);
-      padding: 8px 14px;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--white);
+      color: #09090b;
+      padding: 7px 14px;
       border-radius: 6px;
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 12.5px;
+      font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.18s, transform 0.18s;
+      transition: opacity 0.16s, transform 0.16s;
       z-index: 150;
       max-width: calc(100vw - 32px);
-      text-align: center;
     }
 
     .toast.show {
@@ -1386,342 +1338,256 @@ app.get('/', (req, res) => {
       transform: translateX(-50%) translateY(0);
     }
 
+    /* Responsive Breakpoints */
     @media (min-width: 640px) {
-      .container { padding: 0 24px; }
-      .cmd-trigger-label, .kbd { display: inline-flex; }
+      .kbd { display: inline-flex; }
 
-      .base-url-box {
+      .base-row {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
       }
 
-      .section-head {
+      .playground-bar {
         flex-direction: row;
-        align-items: flex-end;
-        justify-content: space-between;
+        align-items: center;
       }
 
-      .search-wrap { width: 300px; }
+      .url-input { flex: 1; font-size: 13px; }
 
-      .endpoint-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .console-header {
+      .index-head {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
       }
 
-      .console-bar {
+      .ep-row {
         flex-direction: row;
         align-items: center;
+        justify-content: space-between;
+        gap: 16px;
       }
 
-      .console-bar .input-field { flex: 1; }
-
-      .footer-inner {
+      .doc-footer {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
       }
     }
 
-    @media (min-width: 768px) {
-      .nav-desktop { display: flex; }
-      .btn-menu, .mobile-nav-wrap { display: none !important; }
-    }
+    @media (min-width: 960px) {
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        transform: translateX(0);
+        flex-shrink: 0;
+      }
 
-    @media (min-width: 1024px) {
-      .endpoint-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+      .sidebar-backdrop,
+      .sidebar-close,
+      .menu-btn,
+      .topbar-brand-mobile {
+        display: none !important;
+      }
+
+      .topbar-breadcrumb,
+      .status-dot-wrap {
+        display: flex;
+      }
+
+      .content {
+        padding: 36px 32px 64px;
       }
     }
   </style>
 </head>
 <body>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="#" class="brand">
-        <img src="logo.jpg" alt="${API_TITLE}" class="brand-logo" />
-        <span class="brand-name">${API_TITLE}</span>
-      </a>
+  <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="closeSidebar()"></div>
 
-      <nav class="nav-desktop" aria-label="Ana menü">
-        <a href="#katalog" class="nav-link">Katalog</a>
-        <a href="#test-alani" class="nav-link">Test Konsolu</a>
-        <a href="#rehber" class="nav-link">Kod Örnekleri</a>
-      </nav>
-
-      <div class="header-actions">
-        <button class="cmd-trigger" onclick="openCmd()" aria-label="Hızlı arama">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span class="cmd-trigger-label">Ara</span>
-          <span class="kbd">⌘K</span>
-        </button>
-        <a href="${DISCORD_URL}" target="_blank" rel="noopener" class="btn-header">Discord</a>
-        <button id="mobileMenuBtn" class="btn-menu" onclick="toggleMobileMenu()" aria-label="Menüyü aç" aria-expanded="false">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+  <div class="shell">
+    <aside id="sidebar" class="sidebar" aria-label="Endpoint menüsü">
+      <div class="sidebar-head">
+        <a href="#" class="brand">
+          <img src="logo.jpg" alt="${API_TITLE}" class="brand-logo" />
+          <span class="brand-name">${API_TITLE}</span>
+        </a>
+        <button class="sidebar-close" onclick="closeSidebar()" aria-label="Menüyü kapat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-    </div>
 
-    <div id="mobileNav" class="mobile-nav-wrap">
-      <nav class="mobile-nav-inner" aria-label="Mobil menü">
-        <a href="#katalog" onclick="closeMobileMenu()">API Kataloğu (${ENDPOINTS.length})</a>
-        <a href="#test-alani" onclick="closeMobileMenu()">Canlı Test Konsolu</a>
-        <a href="#rehber" onclick="closeMobileMenu()">Kod Örnekleri</a>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <section class="intro">
-      <div class="container">
-        <div class="intro-inner">
-          <div>
-            <h1>${API_TITLE}</h1>
-            <p>Discord botları ve web uygulamaları için Türkçe JSON veri ve PNG görsel servisleri.</p>
-          </div>
-
-          <div class="base-url-box">
-            <div class="base-url-text">
-              <span class="base-url-label">BASE URL</span>
-              <span>${BASE_URL}</span>
-            </div>
-            <button class="btn-primary" onclick="copyText('${BASE_URL}', 'Base URL kopyalandı', this)">
-              Kopyala
-            </button>
-          </div>
-
-          <div class="intro-meta">
-            <span><strong>${ENDPOINTS.length}</strong> Endpoint</span>
-            <span><strong>JSON &amp; PNG</strong> Çıktı</span>
-            <span><strong>CORS</strong> Açık</span>
-          </div>
-        </div>
+      <div class="sidebar-search">
+        <input type="search" id="sidebarFilter" class="sidebar-input" placeholder="Menüde filtrele..." oninput="filterSidebar()" />
       </div>
-    </section>
 
-    <section id="katalog" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2 class="section-title">API Kataloğu</h2>
-            <p class="section-sub">Endpoint seçip doğrudan test edebilir veya örnek bağlantıyı kopyalayabilirsiniz.</p>
-          </div>
-          <div class="search-wrap">
-            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" id="searchInput" class="input-field search-input" placeholder="Endpoint ara (ör. film, espri, deprem)" oninput="applyFilters()" />
-          </div>
-        </div>
-
-        <div class="tabs-scroll" id="categoryTabs">
-          <button class="cat-btn active" onclick="setCategory('hepsi', this)">
-            Tümü <span class="cat-count">${ENDPOINTS.length}</span>
-          </button>
-          ${categories
+      <nav class="sidebar-nav" id="sidebarNav">
+        ${categories
+          .map(
+            (cat) => `
+        <div class="nav-group" data-group="${escapeHtml(cat)}">
+          <div class="nav-group-title">${escapeHtml(cat)}</div>
+          ${ENDPOINTS.filter((ep) => ep.kategori === cat)
             .map(
-              (cat) => `
-          <button class="cat-btn" onclick="setCategory('${escapeHtml(cat)}', this)">
-            ${escapeHtml(cat)} <span class="cat-count">${categoryCounts[cat]}</span>
+              (ep) => `
+          <button class="nav-item ${ep.path === defaultEp.path ? 'active' : ''}" data-path="${escapeHtml(ep.path)}" onclick="selectEndpoint('${escapeHtml(ep.path)}', true)">
+            <span class="nav-item-path">${escapeHtml(ep.path)}</span>
+            <span class="nav-item-type">${ep.type === 'image' ? 'PNG' : 'JSON'}</span>
           </button>`
             )
             .join('')}
+        </div>`
+          )
+          .join('')}
+      </nav>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" onclick="openSidebar()" aria-label="Menüyü aç">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+          </button>
+          <span class="topbar-brand-mobile">${API_TITLE}</span>
+          <div class="topbar-breadcrumb">
+            <span>API Referansı</span>
+            <span>/</span>
+            <strong id="crumbPath">${escapeHtml(defaultEp.path)}</strong>
+          </div>
         </div>
 
-        <div class="endpoint-grid" id="endpointGrid">
-          ${ENDPOINTS.map(
-            (ep) => `
-          <article class="endpoint-card" data-kategori="${escapeHtml(ep.kategori)}" data-search="${escapeHtml((ep.path + ' ' + ep.description + ' ' + (ep.params || '')).toLowerCase())}">
-            <div style="display:flex;flex-direction:column;gap:10px;min-width:0;">
-              <div class="card-top">
-                <div class="badge-row">
-                  <span class="method-badge">${escapeHtml(ep.method)}</span>
-                  <span class="type-badge">${ep.type === 'image' ? 'PNG' : 'JSON'}</span>
-                  ${ep.yeni ? '<span class="new-badge">Yeni</span>' : ''}
+        <div class="topbar-right">
+          <span class="status-dot-wrap"><span class="status-dot"></span>Çevrimiçi</span>
+          <button class="btn-ghost" onclick="openCmd()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Ara</span>
+            <span class="kbd">⌘K</span>
+          </button>
+          <a href="${DISCORD_URL}" target="_blank" rel="noopener" class="btn-ghost">Discord</a>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="doc-intro">
+          <h1>${API_TITLE}</h1>
+          <p>Discord botları ve web uygulamaları için ${ENDPOINTS.length} adet ücretsiz, CORS açık Türkçe JSON ve PNG görsel servisi.</p>
+
+          <div class="base-row">
+            <div class="base-url-val">${BASE_URL}</div>
+            <button class="btn-ghost" onclick="copyText('${BASE_URL}', 'Base URL kopyalandı', this)">Base URL Kopyala</button>
+          </div>
+        </section>
+
+        <section id="playgroundSection" class="explorer">
+          <div class="explorer-head">
+            <div class="explorer-title-row">
+              <span id="epMethod" class="method-tag">${escapeHtml(defaultEp.method)}</span>
+              <h2 id="epPath" class="explorer-path">${escapeHtml(defaultEp.path)}</h2>
+              <span id="epTypeBadge" class="type-tag">${defaultEp.type === 'image' ? 'PNG' : 'JSON'}</span>
+            </div>
+            <p id="epDesc" class="explorer-desc">${escapeHtml(defaultEp.description)}</p>
+          </div>
+
+          <div class="params-box">
+            <div class="params-header">Sorgu Parametreleri</div>
+            <div id="epParams" class="params-body">${escapeHtml(defaultEp.params || 'Gerekli parametre yok')}</div>
+          </div>
+
+          <div class="playground">
+            <div class="playground-bar">
+              <input type="url" id="customUrlInput" class="url-input" value="${escapeHtml(defaultEp.example)}" aria-label="İstek URL" onkeydown="if(event.key==='Enter') sendLiveRequest()" />
+              <button class="btn-run" onclick="sendLiveRequest()">Çalıştır</button>
+            </div>
+
+            <div class="playground-tabs-bar">
+              <div class="pg-tabs">
+                <button class="pg-tab active" id="pg-tab-response" onclick="switchPgTab('response')">Yanıt</button>
+                <button class="pg-tab" id="pg-tab-discord" onclick="switchPgTab('discord')">Discord.js</button>
+                <button class="pg-tab" id="pg-tab-python" onclick="switchPgTab('python')">Python</button>
+                <button class="pg-tab" id="pg-tab-curl" onclick="switchPgTab('curl')">cURL</button>
+              </div>
+              <div class="pg-meta">
+                <span id="statusBadge" class="status-pill">Hazır</span>
+                <button class="btn-ghost" style="height:26px;padding:0 8px;font-size:11.5px;" onclick="copyActiveTab(this)">Kopyala</button>
+              </div>
+            </div>
+
+            <div class="pg-body">
+              <div id="pg-panel-response" class="pg-panel active">
+                <div id="imagePreviewContainer" class="image-box">
+                  <div id="imageRenderArea"></div>
                 </div>
-                <span class="cat-tag">${escapeHtml(ep.kategori)}</span>
+                <pre id="testOutput" class="code-pre">Yanıtı görmek için "Çalıştır" butonuna tıklayın veya aşağıdan başka bir endpoint seçin.</pre>
               </div>
 
-              <div style="min-width:0;">
-                <h3 class="ep-path">${escapeHtml(ep.path)}</h3>
-                <p class="ep-desc">${escapeHtml(ep.description)}</p>
+              <div id="pg-panel-discord" class="pg-panel">
+                <pre id="codeDiscord" class="code-pre"></pre>
               </div>
 
-              <div class="ep-params">
-                <span class="ep-params-label">Parametreler</span>
-                ${escapeHtml(ep.params || 'Yok')}
+              <div id="pg-panel-python" class="pg-panel">
+                <pre id="codePython" class="code-pre"></pre>
+              </div>
+
+              <div id="pg-panel-curl" class="pg-panel">
+                <pre id="codeCurl" class="code-pre"></pre>
               </div>
             </div>
-
-            <div class="card-actions">
-              <button class="btn-test" onclick="quickTest('${escapeHtml(ep.example)}', '${ep.type}')">
-                Test Et
-              </button>
-              <button class="btn-secondary" onclick="copyText('${escapeHtml(ep.example)}', 'Örnek URL kopyalandı', this)">
-                Kopyala
-              </button>
-            </div>
-          </article>`
-          ).join('')}
-        </div>
-
-        <div id="emptyState" class="empty-state">
-          Arama kriterine uygun endpoint bulunamadı.
-        </div>
-      </div>
-    </section>
-
-    <section id="test-alani" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2 class="section-title">Canlı Test Konsolu</h2>
-            <p class="section-sub">Herhangi bir endpoint adresini girip gerçek zamanlı JSON veya PNG yanıtını görün.</p>
           </div>
-        </div>
+        </section>
 
-        <div class="console-card">
-          <div id="consoleProgress" class="console-progress"></div>
-
-          <div class="console-header">
-            <span style="font-size:13px;color:var(--text-muted);font-weight:500;">İstek URL</span>
-            <span id="statusBadge" class="status-badge">Hazır</span>
+        <section id="katalog" class="index-section">
+          <div class="index-head">
+            <h2>Tüm Endpointler (${ENDPOINTS.length})</h2>
+            <input type="search" id="indexSearch" class="sidebar-input" style="max-width:280px;" placeholder="Listede ara..." oninput="filterIndex()" />
           </div>
 
-          <div class="console-bar">
-            <input type="url" id="customUrlInput" class="input-field console-url-input" value="${BASE_URL}/deprem?limit=3" aria-label="Test edilecek API URL" onkeydown="if(event.key==='Enter') sendLiveRequest()" />
-            <button class="btn-primary" onclick="sendLiveRequest()">
-              İstek Gönder
-            </button>
+          <div class="filter-row" id="categoryTabs">
+            <button class="filter-btn active" onclick="setIndexCategory('hepsi', this)">Tümü</button>
+            ${categories
+              .map(
+                (cat) => `
+            <button class="filter-btn" onclick="setIndexCategory('${escapeHtml(cat)}', this)">${escapeHtml(cat)}</button>`
+              )
+              .join('')}
           </div>
 
-          <div class="output-toolbar">
-            <span>Yanıt: <strong id="outputType" style="color:var(--text);">Bekleniyor</strong></span>
-            <button class="btn-secondary" style="min-height:30px;padding:0 10px;font-size:12px;" onclick="copyOutput(this)">
-              Yanıtı Kopyala
-            </button>
+          <div class="endpoint-list" id="endpointList">
+            ${ENDPOINTS.map(
+              (ep) => `
+            <div class="ep-row" data-kategori="${escapeHtml(ep.kategori)}" data-search="${escapeHtml((ep.path + ' ' + ep.description + ' ' + (ep.params || '')).toLowerCase())}">
+              <div style="min-width:0;flex:1;">
+                <div class="ep-row-main">
+                  <span class="method-tag">${escapeHtml(ep.method)}</span>
+                  <span class="ep-row-path">${escapeHtml(ep.path)}</span>
+                  <span class="type-tag">${ep.type === 'image' ? 'PNG' : 'JSON'}</span>
+                </div>
+                <div class="ep-row-desc">${escapeHtml(ep.description)}</div>
+              </div>
+              <div class="ep-row-actions">
+                <button class="btn-ghost" onclick="copyText('${escapeHtml(ep.example)}', 'URL kopyalandı', this)">Kopyala</button>
+                <button class="btn-ghost" style="color:var(--white);" onclick="selectEndpoint('${escapeHtml(ep.path)}', true)">Test Et →</button>
+              </div>
+            </div>`
+            ).join('')}
+            <div id="emptyState" class="empty-row">Arama kriterine uygun endpoint bulunamadı.</div>
           </div>
+        </section>
 
-          <div id="imagePreviewContainer" class="image-preview">
-            <div id="imageRenderArea"></div>
-          </div>
-
-          <pre id="testOutput" class="code-output">Test etmek için yukarıdaki bir karttan "Test Et" butonuna basın veya adres girip "İstek Gönder"e tıklayın.</pre>
-        </div>
-      </div>
-    </section>
-
-    <section id="rehber" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2 class="section-title">Kod Örnekleri</h2>
-            <p class="section-sub">Discord.js v14, Python, JavaScript ve cURL ile kullanım.</p>
-          </div>
-        </div>
-
-        <div class="code-card">
-          <div class="code-tabs">
-            <button class="cat-btn active" id="tab-discord-js" onclick="switchCodeTab('discord-js')">Discord.js v14</button>
-            <button class="cat-btn" id="tab-python" onclick="switchCodeTab('python')">Python</button>
-            <button class="cat-btn" id="tab-javascript" onclick="switchCodeTab('javascript')">JavaScript</button>
-            <button class="cat-btn" id="tab-curl" onclick="switchCodeTab('curl')">cURL</button>
-          </div>
-
-          <div id="code-discord-js" class="code-panel active">
-            <div class="code-panel-head">
-              <span>JSON veri çekme ve doğrudan PNG kartı gönderme (Node.js 18+):</span>
-              <button class="btn-secondary" style="min-height:30px;padding:0 10px;font-size:12px;" onclick="copyCode('pre-discord-js', this)">Kodu Kopyala</button>
-            </div>
-            <pre id="pre-discord-js" class="code-output"><code>import { AttachmentBuilder, EmbedBuilder } from 'discord.js';
-
-// 1. JSON API örneği (/deprem)
-const res = await fetch('${BASE_URL}/deprem?limit=1');
-const data = await res.json();
-if (data.ok && data.depremler?.length) {
-  const son = data.depremler[0];
-  const embed = new EmbedBuilder()
-    .setTitle('Son Deprem')
-    .setDescription(\`\${son.yer} — \${son.buyukluk} ML\`);
-  await interaction.reply({ embeds: [embed] });
-}
-
-// 2. Doğrudan PNG görsel örneği (/karsilama)
-const imgRes = await fetch('${BASE_URL}/karsilama?isim=Ahmet&sunucu=Alesta&tip=giris');
-const buffer = Buffer.from(await imgRes.arrayBuffer());
-const file = new AttachmentBuilder(buffer, { name: 'karsilama.png' });
-await interaction.followUp({ files: [file] });</code></pre>
-          </div>
-
-          <div id="code-python" class="code-panel">
-            <div class="code-panel-head">
-              <span>Python requests ile JSON okuma ve PNG kaydetme:</span>
-              <button class="btn-secondary" style="min-height:30px;padding:0 10px;font-size:12px;" onclick="copyCode('pre-python', this)">Kodu Kopyala</button>
-            </div>
-            <pre id="pre-python" class="code-output"><code>import requests
-
-BASE_URL = "${BASE_URL}"
-
-# JSON isteği
-deprem = requests.get(f"{BASE_URL}/deprem?limit=1", timeout=5).json()
-print(deprem)
-
-# PNG görsel indirme
-img = requests.get(f"{BASE_URL}/karsilama?isim=Ahmet&sunucu=Alesta", timeout=5)
-with open("karsilama.png", "wb") as f:
-    f.write(img.content)</code></pre>
-          </div>
-
-          <div id="code-javascript" class="code-panel">
-            <div class="code-panel-head">
-              <span>Native fetch ile hava durumu verisi çekme:</span>
-              <button class="btn-secondary" style="min-height:30px;padding:0 10px;font-size:12px;" onclick="copyCode('pre-javascript', this)">Kodu Kopyala</button>
-            </div>
-            <pre id="pre-javascript" class="code-output"><code>const res = await fetch('${BASE_URL}/hava?sehir=istanbul', {
-  signal: AbortSignal.timeout(5000)
-});
-const data = await res.json();
-console.log(data);</code></pre>
-          </div>
-
-          <div id="code-curl" class="code-panel">
-            <div class="code-panel-head">
-              <span>Terminal üzerinden JSON ve PNG testi:</span>
-              <button class="btn-secondary" style="min-height:30px;padding:0 10px;font-size:12px;" onclick="copyCode('pre-curl', this)">Kodu Kopyala</button>
-            </div>
-            <pre id="pre-curl" class="code-output"><code># JSON yanıtı
-curl -s "${BASE_URL}/deprem?limit=1"
-
-# PNG kartı kaydetme
-curl -s "${BASE_URL}/karsilama?isim=Ali&sunucu=Alesta" -o karsilama.png</code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>${API_TITLE} &middot; ${BASE_URL}</div>
-      <div class="footer-links">
-        <a href="#katalog">Katalog</a>
-        <a href="#test-alani">Test Konsolu</a>
-        <a href="#rehber">Kod Örnekleri</a>
-        <a href="${DISCORD_URL}" target="_blank" rel="noopener">Discord</a>
-      </div>
+        <footer class="doc-footer">
+          <span>${API_TITLE} &middot; ${BASE_URL}</span>
+          <span><a href="${DISCORD_URL}" target="_blank" rel="noopener">Discord Topluluğu</a></span>
+        </footer>
+      </main>
     </div>
-  </footer>
+  </div>
 
   <div id="cmdBackdrop" class="cmd-backdrop" onclick="if(event.target===this) closeCmd()">
     <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Hızlı endpoint arama">
       <div class="cmd-input-row">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--text-dim);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="text" id="cmdInput" class="cmd-input" placeholder="Endpoint ara..." oninput="renderCmdList()" onkeydown="handleCmdKey(event)" />
-        <button class="btn-secondary" style="min-height:28px;padding:0 8px;font-size:11px;" onclick="closeCmd()">ESC</button>
+        <button class="btn-ghost" style="height:26px;padding:0 8px;font-size:11px;" onclick="closeCmd()">ESC</button>
       </div>
       <div id="cmdList" class="cmd-list"></div>
     </div>
@@ -1732,11 +1598,232 @@ curl -s "${BASE_URL}/karsilama?isim=Ali&sunucu=Alesta" -o karsilama.png</code></
   <script>
     const LIVE_BASE = '${BASE_URL}';
     const ALL_ENDPOINTS = ${endpointsMetaJson};
-    let activeCategory = 'hepsi';
-    let toastTimer = null;
+    let currentEndpoint = ALL_ENDPOINTS.find((e) => e.path === '${escapeHtml(defaultEp.path)}') || ALL_ENDPOINTS[0];
+    let activePgTab = 'response';
+    let indexCategory = 'hepsi';
     let rawOutputText = '';
+    let toastTimer = null;
     let cmdIndex = 0;
     let cmdFiltered = ALL_ENDPOINTS;
+
+    function openSidebar() {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('sidebarBackdrop').classList.add('open');
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarBackdrop').classList.remove('open');
+    }
+
+    function filterSidebar() {
+      const q = document.getElementById('sidebarFilter').value.toLowerCase().trim();
+      document.querySelectorAll('#sidebarNav .nav-group').forEach((group) => {
+        let anyVisible = false;
+        group.querySelectorAll('.nav-item').forEach((item) => {
+          const path = (item.getAttribute('data-path') || '').toLowerCase();
+          const show = !q || path.includes(q);
+          item.classList.toggle('hidden', !show);
+          if (show) anyVisible = true;
+        });
+        group.style.display = anyVisible ? 'block' : 'none';
+      });
+    }
+
+    function selectEndpoint(path, shouldRun) {
+      const ep = ALL_ENDPOINTS.find((e) => e.path === path);
+      if (!ep) return;
+      currentEndpoint = ep;
+
+      document.getElementById('epMethod').textContent = ep.method;
+      document.getElementById('epPath').textContent = ep.path;
+      document.getElementById('crumbPath').textContent = ep.path;
+      document.getElementById('epTypeBadge').textContent = ep.type === 'image' ? 'PNG' : 'JSON';
+      document.getElementById('epDesc').textContent = ep.description;
+      document.getElementById('epParams').textContent = ep.params || 'Gerekli parametre yok';
+      document.getElementById('customUrlInput').value = ep.example;
+
+      document.querySelectorAll('#sidebarNav .nav-item').forEach((el) => {
+        el.classList.toggle('active', el.getAttribute('data-path') === ep.path);
+      });
+
+      updateCodeSnippets();
+      closeSidebar();
+
+      if (shouldRun) {
+        switchPgTab('response');
+        document.getElementById('playgroundSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        sendLiveRequest(ep.type);
+      }
+    }
+
+    function updateCodeSnippets() {
+      const url = document.getElementById('customUrlInput').value.trim() || currentEndpoint.example;
+      const isImg = currentEndpoint.type === 'image';
+
+      const discordCode = isImg
+        ? "import { AttachmentBuilder } from 'discord.js';\\n\\nconst res = await fetch('" + url + "');\\nconst buffer = Buffer.from(await res.arrayBuffer());\\nconst file = new AttachmentBuilder(buffer, { name: 'gorsel.png' });\\n\\nawait interaction.reply({ files: [file] });"
+        : "const res = await fetch('" + url + "');\\nconst data = await res.json();\\nconsole.log(data);";
+
+      const pythonCode = isImg
+        ? 'import requests\\n\\nres = requests.get("' + url + '", timeout=5)\\nwith open("cikti.png", "wb") as f:\\n    f.write(res.content)'
+        : 'import requests\\n\\ndata = requests.get("' + url + '", timeout=5).json()\\nprint(data)';
+
+      const curlCode = isImg
+        ? 'curl -s "' + url + '" -o cikti.png'
+        : 'curl -s "' + url + '"';
+
+      document.getElementById('codeDiscord').textContent = discordCode;
+      document.getElementById('codePython').textContent = pythonCode;
+      document.getElementById('codeCurl').textContent = curlCode;
+    }
+
+    function switchPgTab(tab) {
+      activePgTab = tab;
+      document.querySelectorAll('.pg-tab').forEach((b) => b.classList.remove('active'));
+      document.getElementById('pg-tab-' + tab).classList.add('active');
+      document.querySelectorAll('.pg-panel').forEach((p) => p.classList.remove('active'));
+      document.getElementById('pg-panel-' + tab).classList.add('active');
+    }
+
+    function resolveFetchUrl(rawUrl) {
+      if (rawUrl.startsWith(LIVE_BASE) && window.location.hostname !== 'pcord.xyz') {
+        return rawUrl.replace(LIVE_BASE, '') || '/';
+      }
+      return rawUrl;
+    }
+
+    function highlightJson(jsonStr) {
+      const escaped = jsonStr.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return escaped.replace(
+        /("(\\\\u[a-zA-Z0-9]{4}|\\\\[^u]|[^\\\\"])*"(\\s*:)?|\\b(true|false|null)\\b|-?\\d+(?:\\.\\d*)?(?:[eE][+\\-]?\\d+)?)/g,
+        (match) => {
+          let cls = 'json-num';
+          if (/^"/.test(match)) cls = /:$/.test(match) ? 'json-key' : 'json-str';
+          else if (/true|false/.test(match)) cls = 'json-bool';
+          else if (/null/.test(match)) cls = 'json-null';
+          return '<span class="' + cls + '">' + match + '</span>';
+        }
+      );
+    }
+
+    async function sendLiveRequest(forcedType) {
+      const rawUrl = document.getElementById('customUrlInput').value.trim();
+      if (!rawUrl) return;
+
+      updateCodeSnippets();
+      switchPgTab('response');
+
+      const fetchUrl = resolveFetchUrl(rawUrl);
+      const statusBadge = document.getElementById('statusBadge');
+      const testOutput = document.getElementById('testOutput');
+      const imageContainer = document.getElementById('imagePreviewContainer');
+      const imageRender = document.getElementById('imageRenderArea');
+
+      statusBadge.textContent = 'Yükleniyor...';
+      statusBadge.className = 'status-pill loading';
+      testOutput.textContent = 'İstek gönderiliyor...';
+      rawOutputText = '';
+      imageContainer.classList.remove('visible');
+      imageRender.innerHTML = '';
+
+      const startTime = performance.now();
+
+      try {
+        const res = await fetch(fetchUrl);
+        const duration = Math.round(performance.now() - startTime);
+        const contentType = res.headers.get('content-type') || '';
+
+        statusBadge.textContent = 'HTTP ' + res.status + ' · ' + duration + ' ms';
+        statusBadge.className = res.ok ? 'status-pill ok' : 'status-pill err';
+
+        if (contentType.includes('image') || contentType.includes('svg') || (forcedType === 'image' && res.ok)) {
+          if (contentType.includes('svg')) {
+            const svgText = await res.text();
+            rawOutputText = svgText;
+            testOutput.textContent = svgText;
+            imageRender.innerHTML = svgText;
+          } else {
+            const blob = await res.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            rawOutputText = '[PNG Görsel · ' + blob.size + ' bayt · ' + (contentType || 'image/png') + ']';
+            testOutput.textContent = rawOutputText;
+            imageRender.innerHTML = '<img src="' + blobUrl + '" alt="PNG Önizleme" />';
+          }
+          imageContainer.classList.add('visible');
+        } else {
+          const text = await res.text();
+          try {
+            const formatted = JSON.stringify(JSON.parse(text), null, 2);
+            rawOutputText = formatted;
+            testOutput.innerHTML = highlightJson(formatted);
+          } catch {
+            rawOutputText = text;
+            testOutput.textContent = text;
+          }
+        }
+      } catch (err) {
+        statusBadge.textContent = 'Hata';
+        statusBadge.className = 'status-pill err';
+        rawOutputText = 'Hata: ' + err.message;
+        testOutput.textContent = rawOutputText;
+      }
+    }
+
+    function setIndexCategory(cat, btn) {
+      indexCategory = cat;
+      document.querySelectorAll('#categoryTabs .filter-btn').forEach((b) => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      filterIndex();
+    }
+
+    function filterIndex() {
+      const q = document.getElementById('indexSearch').value.toLowerCase().trim();
+      let count = 0;
+      document.querySelectorAll('#endpointList .ep-row').forEach((row) => {
+        const cat = row.getAttribute('data-kategori');
+        const haystack = row.getAttribute('data-search') || '';
+        const show = (indexCategory === 'hepsi' || cat === indexCategory) && (!q || haystack.includes(q));
+        row.classList.toggle('hidden', !show);
+        if (show) count++;
+      });
+      document.getElementById('emptyState').style.display = count === 0 ? 'block' : 'none';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function copyText(text, msg, btnEl) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(msg || 'Kopyalandı');
+        if (btnEl) {
+          const orig = btnEl.textContent;
+          btnEl.textContent = 'Kopyalandı';
+          btnEl.classList.add('copied');
+          setTimeout(() => {
+            btnEl.textContent = orig;
+            btnEl.classList.remove('copied');
+          }, 1400);
+        }
+      }).catch(() => showToast('Kopyalanamadı'));
+    }
+
+    function copyActiveTab(btnEl) {
+      if (activePgTab === 'response') {
+        copyText(rawOutputText || document.getElementById('testOutput').textContent, 'Yanıt kopyalandı', btnEl);
+      } else if (activePgTab === 'discord') {
+        copyText(document.getElementById('codeDiscord').textContent, 'Kod kopyalandı', btnEl);
+      } else if (activePgTab === 'python') {
+        copyText(document.getElementById('codePython').textContent, 'Kod kopyalandı', btnEl);
+      } else {
+        copyText(document.getElementById('codeCurl').textContent, 'Kod kopyalandı', btnEl);
+      }
+    }
 
     document.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -1744,13 +1831,13 @@ curl -s "${BASE_URL}/karsilama?isim=Ali&sunucu=Alesta" -o karsilama.png</code></
         openCmd();
       } else if (e.key === 'Escape') {
         closeCmd();
+        closeSidebar();
       }
     });
 
     function openCmd() {
-      const backdrop = document.getElementById('cmdBackdrop');
+      document.getElementById('cmdBackdrop').classList.add('open');
       const input = document.getElementById('cmdInput');
-      backdrop.classList.add('open');
       input.value = '';
       cmdIndex = 0;
       renderCmdList();
@@ -1767,20 +1854,18 @@ curl -s "${BASE_URL}/karsilama?isim=Ali&sunucu=Alesta" -o karsilama.png</code></
         !q || ep.path.toLowerCase().includes(q) || ep.description.toLowerCase().includes(q) || ep.kategori.toLowerCase().includes(q)
       );
       if (cmdIndex >= cmdFiltered.length) cmdIndex = 0;
-
       const list = document.getElementById('cmdList');
       if (!cmdFiltered.length) {
-        list.innerHTML = '<div class="cmd-empty">Eşleşen endpoint bulunamadı.</div>';
+        list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-dim);font-size:13px;">Sonuç bulunamadı.</div>';
         return;
       }
-
       list.innerHTML = cmdFiltered.slice(0, 12).map((ep, idx) => \`
-        <button class="cmd-item \${idx === cmdIndex ? 'selected' : ''}" onclick="selectCmd(\${idx})">
+        <button class="cmd-item \${idx === cmdIndex ? 'selected' : ''}" onclick="pickCmd(\${idx})">
           <div class="cmd-item-left">
             <span class="cmd-item-path">\${ep.path}</span>
             <span class="cmd-item-desc">\${ep.description}</span>
           </div>
-          <span class="type-badge">\${ep.type === 'image' ? 'PNG' : 'JSON'}</span>
+          <span class="type-tag">\${ep.type === 'image' ? 'PNG' : 'JSON'}</span>
         </button>
       \`).join('');
     }
@@ -1798,204 +1883,18 @@ curl -s "${BASE_URL}/karsilama?isim=Ali&sunucu=Alesta" -o karsilama.png</code></
         renderCmdList();
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        selectCmd(cmdIndex);
+        pickCmd(cmdIndex);
       }
     }
 
-    function selectCmd(idx) {
+    function pickCmd(idx) {
       const ep = cmdFiltered[idx];
       if (!ep) return;
       closeCmd();
-      quickTest(ep.example, ep.type);
+      selectEndpoint(ep.path, true);
     }
 
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
-    }
-
-    function copyText(text, msg, btnEl) {
-      navigator.clipboard.writeText(text).then(() => {
-        showToast(msg || 'Panoya kopyalandı');
-        if (btnEl) {
-          const orig = btnEl.textContent;
-          btnEl.textContent = 'Kopyalandı ✓';
-          btnEl.classList.add('copied');
-          setTimeout(() => {
-            btnEl.textContent = orig;
-            btnEl.classList.remove('copied');
-          }, 1500);
-        }
-      }).catch(() => {
-        showToast('Kopyalama başarısız');
-      });
-    }
-
-    function toggleMobileMenu() {
-      const nav = document.getElementById('mobileNav');
-      const btn = document.getElementById('mobileMenuBtn');
-      const isOpen = nav.classList.toggle('open');
-      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    }
-
-    function closeMobileMenu() {
-      const nav = document.getElementById('mobileNav');
-      const btn = document.getElementById('mobileMenuBtn');
-      nav.classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
-    }
-
-    function setCategory(cat, btn) {
-      activeCategory = cat;
-      document.querySelectorAll('#categoryTabs .cat-btn').forEach((el) => el.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      applyFilters();
-    }
-
-    function applyFilters() {
-      const query = document.getElementById('searchInput').value.toLowerCase().trim();
-      const cards = document.querySelectorAll('.endpoint-card');
-      let visibleCount = 0;
-
-      cards.forEach((card) => {
-        const cardCat = card.getAttribute('data-kategori');
-        const haystack = card.getAttribute('data-search') || '';
-        const matchesCat = activeCategory === 'hepsi' || cardCat === activeCategory;
-        const matchesQuery = !query || haystack.includes(query);
-
-        if (matchesCat && matchesQuery) {
-          card.classList.remove('hidden');
-          visibleCount++;
-        } else {
-          card.classList.add('hidden');
-        }
-      });
-
-      document.getElementById('emptyState').style.display = visibleCount === 0 ? 'block' : 'none';
-    }
-
-    function resolveFetchUrl(rawUrl) {
-      if (rawUrl.startsWith(LIVE_BASE) && window.location.hostname !== 'pcord.xyz') {
-        return rawUrl.replace(LIVE_BASE, '') || '/';
-      }
-      return rawUrl;
-    }
-
-    function highlightJson(jsonStr) {
-      const escaped = jsonStr
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-      return escaped.replace(
-        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
-        (match) => {
-          let cls = 'json-num';
-          if (/^"/.test(match)) {
-            cls = /:$/.test(match) ? 'json-key' : 'json-str';
-          } else if (/true|false/.test(match)) {
-            cls = 'json-bool';
-          } else if (/null/.test(match)) {
-            cls = 'json-null';
-          }
-          return '<span class="' + cls + '">' + match + '</span>';
-        }
-      );
-    }
-
-    function quickTest(exampleUrl, type) {
-      document.getElementById('customUrlInput').value = exampleUrl;
-      document.getElementById('test-alani').scrollIntoView({ behavior: 'smooth' });
-      sendLiveRequest(type);
-    }
-
-    async function sendLiveRequest(forcedType) {
-      const rawUrl = document.getElementById('customUrlInput').value.trim();
-      if (!rawUrl) return;
-
-      const fetchUrl = resolveFetchUrl(rawUrl);
-      const statusBadge = document.getElementById('statusBadge');
-      const testOutput = document.getElementById('testOutput');
-      const imageContainer = document.getElementById('imagePreviewContainer');
-      const imageRender = document.getElementById('imageRenderArea');
-      const outputType = document.getElementById('outputType');
-      const progress = document.getElementById('consoleProgress');
-
-      statusBadge.textContent = 'İstek gönderiliyor...';
-      statusBadge.className = 'status-badge loading';
-      progress.classList.add('active');
-      testOutput.textContent = 'Yanıt bekleniyor...';
-      rawOutputText = '';
-      imageContainer.classList.remove('visible');
-      imageRender.innerHTML = '';
-
-      const startTime = performance.now();
-
-      try {
-        const res = await fetch(fetchUrl);
-        const duration = Math.round(performance.now() - startTime);
-        const contentType = res.headers.get('content-type') || '';
-
-        statusBadge.textContent = \`HTTP \${res.status} · \${duration} ms\`;
-        statusBadge.className = res.ok ? 'status-badge ok' : 'status-badge err';
-
-        if (contentType.includes('image') || contentType.includes('svg') || (forcedType === 'image' && res.ok)) {
-          if (contentType.includes('svg')) {
-            outputType.textContent = 'SVG';
-            const svgText = await res.text();
-            rawOutputText = svgText;
-            testOutput.textContent = svgText;
-            imageRender.innerHTML = svgText;
-          } else {
-            outputType.textContent = 'PNG';
-            const blob = await res.blob();
-            const blobUrl = URL.createObjectURL(blob);
-            rawOutputText = \`[PNG Görsel · \${blob.size} bayt · \${contentType || 'image/png'}]\`;
-            testOutput.textContent = rawOutputText;
-            imageRender.innerHTML = \`<img src="\${blobUrl}" alt="PNG Önizleme" />\`;
-          }
-          imageContainer.classList.add('visible');
-        } else {
-          outputType.textContent = 'JSON';
-          const text = await res.text();
-          try {
-            const formatted = JSON.stringify(JSON.parse(text), null, 2);
-            rawOutputText = formatted;
-            testOutput.innerHTML = highlightJson(formatted);
-          } catch {
-            rawOutputText = text;
-            testOutput.textContent = text;
-          }
-        }
-      } catch (err) {
-        statusBadge.textContent = 'Hata';
-        statusBadge.className = 'status-badge err';
-        outputType.textContent = 'Bağlantı Hatası';
-        rawOutputText = 'Hata: ' + err.message;
-        testOutput.textContent = rawOutputText;
-      } finally {
-        progress.classList.remove('active');
-      }
-    }
-
-    function switchCodeTab(tabId) {
-      document.querySelectorAll('.code-tabs .cat-btn').forEach((b) => b.classList.remove('active'));
-      document.getElementById('tab-' + tabId).classList.add('active');
-      document.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
-      document.getElementById('code-' + tabId).classList.add('active');
-    }
-
-    function copyCode(preId, btnEl) {
-      const text = document.getElementById(preId).textContent;
-      copyText(text, 'Kod panoya kopyalandı', btnEl);
-    }
-
-    function copyOutput(btnEl) {
-      const text = rawOutputText || document.getElementById('testOutput').textContent;
-      copyText(text, 'Yanıt panoya kopyalandı', btnEl);
-    }
+    updateCodeSnippets();
   </script>
 </body>
 </html>`);
