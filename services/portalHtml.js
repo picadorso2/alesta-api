@@ -911,15 +911,22 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
     .ep-row {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding: 14px 18px;
       border-bottom: 1px solid var(--border);
       transition: background 0.14s;
     }
 
     .ep-row:last-of-type { border-bottom: none; }
-    .ep-row:hover { background: rgba(255, 255, 255, 0.02); }
     .ep-row.hidden { display: none; }
+
+    .ep-row-head {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 18px;
+      cursor: pointer;
+    }
+
+    .ep-row-head:hover { background: rgba(255, 255, 255, 0.02); }
 
     .ep-row-main {
       display: flex;
@@ -947,6 +954,116 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
+    }
+
+    .ep-chevron {
+      color: var(--text-dim);
+      transition: transform 0.18s ease;
+      margin-left: 2px;
+    }
+
+    .ep-row.expanded .ep-chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    .ep-drawer {
+      display: none;
+      padding: 0 18px 18px;
+      border-top: 1px solid var(--border);
+      background: rgba(7, 8, 11, 0.55);
+    }
+
+    .ep-row.expanded .ep-drawer {
+      display: block;
+    }
+
+    .ep-drawer-section {
+      margin-top: 14px;
+    }
+
+    .ep-drawer-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+
+    .ep-param-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ep-param-chip {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .ep-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .ep-gallery-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      text-align: left;
+      transition: border-color 0.15s, transform 0.15s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ep-gallery-card:hover {
+      border-color: var(--accent-border);
+      transform: translateY(-2px);
+    }
+
+    .ep-gallery-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 8;
+      object-fit: cover;
+      background: #08090c;
+      display: block;
+    }
+
+    .ep-gallery-meta {
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      border-top: 1px solid var(--border);
+    }
+
+    .ep-gallery-meta span:last-child {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--accent);
+    }
+
+    .ep-url-preview {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      word-break: break-all;
     }
 
     .empty-row {
@@ -1093,7 +1210,7 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
         align-items: center;
         justify-content: space-between;
       }
-      .ep-row {
+      .ep-row-head {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
@@ -1302,19 +1419,25 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
           <div class="endpoint-list" id="endpointList">
             ${ENDPOINTS.map(
               (ep) => `
-            <div class="ep-row" data-kategori="${escapeHtml(ep.kategori)}" data-search="${escapeHtml((ep.path + ' ' + ep.description + ' ' + (ep.params || '')).toLowerCase())}">
-              <div style="min-width:0;flex:1;">
-                <div class="ep-row-main">
-                  <span class="method-tag">${escapeHtml(ep.method)}</span>
-                  <span class="ep-row-path">${escapeHtml(ep.path)}</span>
-                  <span class="type-tag ${ep.yeni ? 'new' : ''}">${ep.type === 'image' ? 'PNG' : 'JSON'}${ep.yeni ? ' · YENİ' : ''}</span>
+            <div class="ep-row" data-path="${escapeHtml(ep.path)}" data-kategori="${escapeHtml(ep.kategori)}" data-search="${escapeHtml((ep.path + ' ' + ep.description + ' ' + (ep.params || '')).toLowerCase())}">
+              <div class="ep-row-head" onclick="toggleEndpointDrawer('${escapeHtml(ep.path)}')">
+                <div style="min-width:0;flex:1;">
+                  <div class="ep-row-main">
+                    <span class="method-tag">${escapeHtml(ep.method)}</span>
+                    <span class="ep-row-path">${escapeHtml(ep.path)}</span>
+                    <span class="type-tag ${ep.yeni ? 'new' : ''}">${ep.type === 'image' ? 'PNG' : 'JSON'}${ep.yeni ? ' · YENİ' : ''}</span>
+                  </div>
+                  <div class="ep-row-desc">${escapeHtml(ep.description)}</div>
                 </div>
-                <div class="ep-row-desc">${escapeHtml(ep.description)}</div>
+                <div class="ep-row-actions" onclick="event.stopPropagation()">
+                  <button class="btn-ghost" onclick="copyText('${escapeHtml(ep.example)}', 'URL kopyalandı', this)">Kopyala</button>
+                  <button class="btn-ghost" style="color:#ffffff;" onclick="selectEndpoint('${escapeHtml(ep.path)}', true)">Test Et →</button>
+                  <button class="icon-btn ep-chevron" onclick="toggleEndpointDrawer('${escapeHtml(ep.path)}')" aria-label="Detayları aç/kapat">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                </div>
               </div>
-              <div class="ep-row-actions">
-                <button class="btn-ghost" onclick="copyText('${escapeHtml(ep.example)}', 'URL kopyalandı', this)">Kopyala</button>
-                <button class="btn-ghost" style="color:#ffffff;" onclick="selectEndpoint('${escapeHtml(ep.path)}', true)">Test Et →</button>
-              </div>
+              <div class="ep-drawer" id="drawer-${escapeHtml(ep.path.replace(/[^a-zA-Z0-9_-]/g, '_'))}"></div>
             </div>`
             ).join('')}
             <div id="emptyState" class="empty-row">Arama kriterine uygun endpoint bulunamadı.</div>
@@ -1344,6 +1467,7 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
 
   <script>
     const LIVE_BASE = '${BASE_URL}';
+    const ASSET_ORIGIN = window.location.hostname === 'pcord.xyz' ? LIVE_BASE : window.location.origin;
     const ALL_ENDPOINTS = ${endpointsMetaJson};
     let currentEndpoint = ALL_ENDPOINTS.find((e) => e.path === '${escapeHtml(defaultEp.path)}') || ALL_ENDPOINTS[0];
     let activePgTab = 'response';
@@ -1364,11 +1488,11 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
       '/karsilama': [
         {
           label: 'Hoş Geldin (HG) · Uzay',
-          params: { tip: 'giris', tema: 'uzay', isim: 'Ahmet', etiket: '@ahmet', sunucu: 'ALESTA', uye_sayisi: '150. Üye', avatar: LIVE_BASE + '/logo.jpg', arkaplan: '', mesaj: '', format: 'png' }
+          params: { tip: 'giris', tema: 'uzay', isim: 'Ahmet', etiket: '@ahmet', sunucu: 'ALESTA', uye_sayisi: '150. Üye', avatar: ASSET_ORIGIN + '/logo.jpg', arkaplan: '', mesaj: '', format: 'png' }
         },
         {
           label: 'Güle Güle (BB) · Kızıl',
-          params: { tip: 'cikis', tema: 'kizil', isim: 'Özgür Yılmaz', etiket: '@ozgur', sunucu: 'ALESTA', uye_sayisi: '149 Üye', avatar: LIVE_BASE + '/logo.jpg', arkaplan: '', mesaj: '', format: 'png' }
+          params: { tip: 'cikis', tema: 'kizil', isim: 'Özgür Yılmaz', etiket: '@ozgur', sunucu: 'ALESTA', uye_sayisi: '149 Üye', avatar: ASSET_ORIGIN + '/logo.jpg', arkaplan: '', mesaj: '', format: 'png' }
         },
         {
           label: 'Neon Tema',
@@ -1376,7 +1500,7 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
         },
         {
           label: 'Altın VIP',
-          params: { tip: 'giris', tema: 'altin', isim: 'Alesta VIP', etiket: '@vip', sunucu: 'ALESTA LOUNGE', uye_sayisi: '88. Üye', avatar: LIVE_BASE + '/logo.jpg', arkaplan: '', mesaj: '', format: 'png' }
+          params: { tip: 'giris', tema: 'altin', isim: 'Alesta VIP', etiket: '@vip', sunucu: 'ALESTA LOUNGE', uye_sayisi: '88. Üye', avatar: ASSET_ORIGIN + '/logo.jpg', arkaplan: '', mesaj: '', format: 'png' }
         },
         {
           label: 'Minimal',
@@ -1384,23 +1508,91 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
         },
         {
           label: 'Özel Arka Planlı',
-          params: { tip: 'giris', tema: 'uzay', isim: 'Deniz Kaya', etiket: '@denizkaya', sunucu: 'ALESTA GAMING', uye_sayisi: '340. Üye', avatar: LIVE_BASE + '/logo.jpg', arkaplan: LIVE_BASE + '/banner.png', mesaj: '', format: 'png' }
+          params: { tip: 'giris', tema: 'uzay', isim: 'Deniz Kaya', etiket: '@denizkaya', sunucu: 'ALESTA GAMING', uye_sayisi: '340. Üye', avatar: ASSET_ORIGIN + '/logo.jpg', arkaplan: ASSET_ORIGIN + '/banner.png', mesaj: '', format: 'png' }
         }
       ],
       '/level': [
-        { label: 'Standart Rank', params: { isim: 'Caner', level: '24', xp: '3420', max_xp: '5000', rank: '2', avatar: LIVE_BASE + '/logo.jpg', format: 'png' } },
-        { label: 'Zirve #1', params: { isim: 'Alesta Pro', level: '99', xp: '9500', max_xp: '10000', rank: '1', avatar: LIVE_BASE + '/logo.jpg', format: 'png' } }
+        { label: 'Standart Rank', params: { isim: 'Caner', level: '24', xp: '3420', max_xp: '5000', rank: '2', avatar: ASSET_ORIGIN + '/logo.jpg', format: 'png' } },
+        { label: 'Zirve #1', params: { isim: 'Alesta Pro', level: '99', xp: '9500', max_xp: '10000', rank: '1', avatar: ASSET_ORIGIN + '/logo.jpg', format: 'png' } }
       ],
       '/spotify': [
-        { label: 'Çalıyor', params: { sarki: 'Beni Kendinden Kurtar', sanatci: 'Duman', album: 'Seni Kendime Sakladım', sure: '03:45', gecen: '01:32', yuzde: '41', durum: 'caliyor', kapak: LIVE_BASE + '/logo.jpg', format: 'png' } },
+        { label: 'Çalıyor', params: { sarki: 'Beni Kendinden Kurtar', sanatci: 'Duman', album: 'Seni Kendime Sakladım', sure: '03:45', gecen: '01:32', yuzde: '41', durum: 'caliyor', kapak: ASSET_ORIGIN + '/logo.jpg', format: 'png' } },
         { label: 'Durakladı', params: { sarki: 'Gülpembe', sanatci: 'Barış Manço', album: 'Sözüm Meclisten Dışarı', sure: '05:10', gecen: '02:50', yuzde: '55', durum: 'durakladi', kapak: '', format: 'png' } }
       ],
       '/banner-kart': [
         { label: 'İndigo', params: { baslik: 'YENİ GÜNCELLEME', altBaslik: 'v2.5 ile tüm görsel kartlar yenilendi!', etiket: 'DUYURU', tema: 'indigo', format: 'png' } },
         { label: 'Emerald', params: { baslik: 'ETKİNLİK BAŞLADI', altBaslik: 'Sunucumuzda ödüllü turnuva aktif!', etiket: 'AKTİF', tema: 'emerald', format: 'png' } },
         { label: 'Rose', params: { baslik: 'BAKIM BİLDİRİMİ', altBaslik: 'Sistem kısa süreli bakıma alınacaktır.', etiket: 'ÖNEMLİ', tema: 'rose', format: 'png' } }
+      ],
+      '/qr': [
+        { label: 'Standart QR', params: { metin: LIVE_BASE, boyut: '300', format: 'png' } }
       ]
     };
+
+    function buildRelativeEndpointUrl(epPath, paramsObj) {
+      const sp = new URLSearchParams();
+      Object.keys(paramsObj || {}).forEach((k) => {
+        const v = (paramsObj[k] || '').trim();
+        if (v) sp.set(k, v);
+      });
+      const qs = sp.toString();
+      const base = (window.location.hostname === 'pcord.xyz' ? '/apialestatr' : '') + epPath;
+      return qs ? (base + '?' + qs) : base;
+    }
+
+    function toggleEndpointDrawer(path) {
+      const ep = ALL_ENDPOINTS.find((e) => e.path === path);
+      if (!ep) return;
+      const safeId = 'drawer-' + path.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const row = document.querySelector('#endpointList .ep-row[data-path="' + path + '"]');
+      const drawer = document.getElementById(safeId);
+      if (!row || !drawer) return;
+
+      const willOpen = !row.classList.contains('expanded');
+      row.classList.toggle('expanded', willOpen);
+      if (!willOpen || drawer.getAttribute('data-loaded') === '1') return;
+
+      const paramList = ep.params
+        ? ep.params.split(',').map((p) => p.trim()).filter(Boolean)
+        : [];
+
+      let html = '<div class="ep-drawer-section">' +
+        '<div class="ep-drawer-label">Parametreler</div>' +
+        (paramList.length
+          ? '<div class="ep-param-chips">' + paramList.map((p) => '<span class="ep-param-chip">' + p + '</span>').join('') + '</div>'
+          : '<div style="font-size:12.5px;color:var(--text-dim);">Ek parametre gerekmiyor.</div>') +
+        '</div>';
+
+      const presets = ENDPOINT_PRESETS[ep.path];
+      if (ep.type === 'image' && presets && presets.length) {
+        html += '<div class="ep-drawer-section">' +
+          '<div class="ep-drawer-label">Tüm Görsel Temalar &amp; Önizlemeler (Seçmek için tıkla)</div>' +
+          '<div class="ep-gallery">' +
+          presets.map((p, idx) => {
+            const imgSrc = buildRelativeEndpointUrl(ep.path, p.params);
+            return '<button type="button" class="ep-gallery-card" onclick="applyGalleryPreset(\'' + ep.path + '\', ' + idx + ')">' +
+              '<img class="ep-gallery-thumb" loading="lazy" src="' + imgSrc + '" alt="' + p.label + '" />' +
+              '<div class="ep-gallery-meta"><span>' + p.label + '</span><span>Stüdyoda Aç →</span></div>' +
+              '</button>';
+          }).join('') +
+          '</div></div>';
+      }
+
+      html += '<div class="ep-drawer-section">' +
+        '<div class="ep-drawer-label">Örnek İstek URL</div>' +
+        '<div class="ep-url-preview">' + ep.example + '</div>' +
+        '</div>';
+
+      drawer.innerHTML = html;
+      drawer.setAttribute('data-loaded', '1');
+    }
+
+    function applyGalleryPreset(path, idx) {
+      selectEndpoint(path, false);
+      const btns = document.querySelectorAll('#presetBar .preset-btn');
+      applyPreset(idx, btns[idx] || null);
+      document.getElementById('playgroundSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 
     function renderPresets(ep) {
       const bar = document.getElementById('presetBar');
