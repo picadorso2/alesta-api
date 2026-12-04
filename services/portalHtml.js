@@ -151,20 +151,13 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
       gap: 12px;
     }
 
-    /* Alesta yazısı — ince, keskin, yansımasız akıcı RGB */
-    @keyframes rgbFlow {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 200% 50%; }
-    }
-
-    .rgb-led {
+    /* Alesta — içi saf beyaz, harflerin dış kenarında ince yansımasız RGB şerit */
+    .alesta-svg {
       display: inline-block;
-      background: linear-gradient(90deg, #ff4d8d, #38bdf8, #34d399, #fbbf24, #a78bfa, #ff4d8d);
-      background-size: 200% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: rgbFlow 5s linear infinite;
+      height: 1.18em;
+      width: auto;
+      overflow: visible;
+      vertical-align: middle;
     }
 
     .services-clean {
@@ -784,7 +777,20 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
       <div class="status-chip"><span class="status-dot"></span>Tüm Servisler Çevrimiçi · ${ENDPOINTS.length} API</div>
 
       <h1 class="hero-title">
-        <span class="rgb-led" data-text="Alesta">Alesta</span>
+        <svg class="alesta-svg" viewBox="0 0 184 62" aria-label="Alesta">
+          <defs>
+            <linearGradient id="alestaRgbStroke" x1="0" y1="0" x2="184" y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat">
+              <stop offset="0%" stop-color="#ff2e7e" />
+              <stop offset="20%" stop-color="#38bdf8" />
+              <stop offset="40%" stop-color="#10b981" />
+              <stop offset="60%" stop-color="#f59e0b" />
+              <stop offset="80%" stop-color="#8b5cf6" />
+              <stop offset="100%" stop-color="#ff2e7e" />
+              <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="-184 0" dur="3.6s" repeatCount="indefinite" />
+            </linearGradient>
+          </defs>
+          <text x="92" y="48" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="52" font-weight="800" letter-spacing="-1.6" fill="#ffffff" stroke="url(#alestaRgbStroke)" stroke-width="3.6" stroke-linejoin="round" paint-order="stroke fill">Alesta</text>
+        </svg>
         <span class="services-clean">Services</span>
       </h1>
 
