@@ -2293,7 +2293,8 @@ async function handleKimdir(req, res) {
   if (!kisi) {
     return res.json({
       ok: true,
-      kisiler: BIOGRAPHIES.map(b => ({ id: b.id, isim: b.isim, unvan: b.unvan }))
+      toplam_kayit: BIOGRAPHIES.length,
+      kisiler: BIOGRAPHIES.map(b => ({ id: b.id, isim: b.isim, unvan: b.unvan, donem: b.donem }))
     });
   }
 
@@ -2303,11 +2304,12 @@ async function handleKimdir(req, res) {
   if (!found) {
     return res.status(404).json({
       ok: false,
-      error: `"${kisi}" hakkında kayıt bulunamadı. Mevcut kişiler: ${BIOGRAPHIES.map(b => b.id).join(', ')}`
+      toplam_kayit: BIOGRAPHIES.length,
+      error: `"${kisi}" hakkında kayıt bulunamadı. Örnekler: ${BIOGRAPHIES.slice(0, 8).map(b => b.id).join(', ')}`
     });
   }
 
-  res.json({ ok: true, ...found });
+  res.json({ ok: true, ...found, toplam_kayit: BIOGRAPHIES.length });
 }
 registerRoute('/kimdir', handleKimdir);
 app.get('/kimdir/:kisi', handleKimdir);
@@ -2450,17 +2452,26 @@ registerRoute('/tarihte-bugun', (req, res) => {
   const gun = parseInt(req.query.gun, 10) || now.getDate();
   const ay = parseInt(req.query.ay, 10) || (now.getMonth() + 1);
 
-  const key = `${gun}-${ay}`;
-  const olaylar = HISTORY_EVENTS[key] || HISTORY_EVENTS['29-10'] || [
-    { yil: 1923, olay: 'Türkiye Büyük Millet Meclisi Cumhuriyeti ilan etti.' }
-  ];
+  let olaylar = HISTORY_EVENTS.filter(e => e.gun === gun && e.ay === ay);
+  let eslesme = 'gun_ay';
+
+  if (olaylar.length === 0) {
+    olaylar = HISTORY_EVENTS.filter(e => e.ay === ay);
+    eslesme = 'ay_icindeki_olaylar';
+  }
+  if (olaylar.length === 0) {
+    olaylar = HISTORY_EVENTS.slice(0, 5);
+    eslesme = 'genel';
+  }
 
   res.json({
     ok: true,
     gun,
     ay,
     tarih_str: `${gun}/${ay}`,
+    eslesme,
     olaylar_sayisi: olaylar.length,
+    toplam_kayit: HISTORY_EVENTS.length,
     olaylar
   });
 });
@@ -2711,12 +2722,12 @@ registerRoute('/isim', (req, res) => {
 
   if (harf) {
     const h = harf.toLowerCase('tr');
-    list = list.filter(n => n.ad.toLowerCase('tr').startsWith(h));
+    list = list.filter(n => (n.isim || n.ad).toLowerCase('tr').startsWith(h));
   }
 
   if (ara) {
     const q = ara.toLowerCase('tr');
-    list = list.filter(n => n.ad.toLowerCase('tr').includes(q) || n.anlam.toLowerCase('tr').includes(q));
+    list = list.filter(n => (n.isim || n.ad).toLowerCase('tr').includes(q) || n.anlam.toLowerCase('tr').includes(q));
   }
 
   if (list.length === 0) {
@@ -2729,7 +2740,7 @@ registerRoute('/isim', (req, res) => {
   const rastgele = list[Math.floor(Math.random() * list.length)];
   res.json({
     ok: true,
-    isim: rastgele.ad,
+    isim: rastgele.isim || rastgele.ad,
     anlam: rastgele.anlam,
     cinsiyet: rastgele.cinsiyet,
     koken: rastgele.koken,
