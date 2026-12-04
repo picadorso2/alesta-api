@@ -8,6 +8,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const bundledFontsDir = path.join(__dirname, '..', 'assets', 'fonts');
 const BUNDLED_FONT_FILES = [
+  'PlusJakartaSans-ExtraBold.ttf',
+  'PlusJakartaSans-Bold.ttf',
+  'PlusJakartaSans-SemiBold.ttf',
+  'PlusJakartaSans-Medium.ttf',
   'LiberationSans-Bold.ttf',
   'LiberationSans-Regular.ttf',
   'DejaVuSans-Bold.ttf',
@@ -16,7 +20,7 @@ const BUNDLED_FONT_FILES = [
   .map((file) => path.join(bundledFontsDir, file))
   .filter((filePath) => fs.existsSync(filePath));
 
-// Bellek içi avatar/kapak önbelleği (tekrarlanan profil resimlerini hızlı getirmek için)
+// Bellek içi avatar/kapak/arkaplan önbelleği
 const AVATAR_CACHE = new Map();
 
 /**
@@ -34,8 +38,8 @@ export async function urlToDataUri(url) {
 
   try {
     const res = await fetch(url, { 
-      signal: AbortSignal.timeout(3500),
-      headers: { 'User-Agent': 'Mozilla/5.0 ALESTA-API-ImageFetcher/2.5' }
+      signal: AbortSignal.timeout(5000),
+      headers: { 'User-Agent': 'Mozilla/5.0 ALESTA-API-ImageFetcher/3.0' }
     });
     if (!res.ok) return '';
 
@@ -69,7 +73,7 @@ export function svgToPngBuffer(svgString) {
       font: {
         fontFiles: BUNDLED_FONT_FILES,
         loadSystemFonts: true,
-        defaultFontFamily: BUNDLED_FONT_FILES.length ? 'Liberation Sans' : 'sans-serif'
+        defaultFontFamily: BUNDLED_FONT_FILES.length ? 'Plus Jakarta Sans' : 'sans-serif'
       },
       shapeRendering: 2, // geometricPrecision
       textRendering: 1,  // optimizeLegibility
