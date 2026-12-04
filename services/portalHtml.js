@@ -39,7 +39,7 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #07080b;
@@ -139,22 +139,23 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
 
     .hero-title {
       margin: 0;
-      font-size: clamp(34px, 6.5vw, 54px);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      line-height: 1.15;
+      font-family: 'Outfit', var(--font-sans);
+      font-size: clamp(44px, 8.5vw, 72px);
+      font-weight: 300;
+      letter-spacing: 0.01em;
+      line-height: 1.1;
       color: #ffffff;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
     }
 
-    /* Alesta — içi saf beyaz, harflerin dış kenarında ince yansımasız RGB şerit */
+    /* Alesta — ince Outfit font, içi saf beyaz, etrafında ince keskin RGB şerit */
     .alesta-svg {
       display: inline-block;
-      height: 1.18em;
+      height: 1.14em;
       width: auto;
       overflow: visible;
       vertical-align: middle;
@@ -162,8 +163,10 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
 
     .services-clean {
       display: inline-block;
-      color: #f1f5f9;
-      font-weight: 700;
+      font-family: 'Outfit', var(--font-sans);
+      color: #e2e8f0;
+      font-weight: 300;
+      letter-spacing: 0.015em;
     }
 
     .hero-sub {
@@ -777,19 +780,19 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
       <div class="status-chip"><span class="status-dot"></span>Tüm Servisler Çevrimiçi · ${ENDPOINTS.length} API</div>
 
       <h1 class="hero-title">
-        <svg class="alesta-svg" viewBox="0 0 184 62" aria-label="Alesta">
+        <svg class="alesta-svg" viewBox="0 0 206 72" aria-label="Alesta">
           <defs>
-            <linearGradient id="alestaRgbStroke" x1="0" y1="0" x2="184" y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat">
+            <linearGradient id="alestaRgbStroke" x1="0" y1="0" x2="206" y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat">
               <stop offset="0%" stop-color="#ff2e7e" />
               <stop offset="20%" stop-color="#38bdf8" />
               <stop offset="40%" stop-color="#10b981" />
               <stop offset="60%" stop-color="#f59e0b" />
               <stop offset="80%" stop-color="#8b5cf6" />
               <stop offset="100%" stop-color="#ff2e7e" />
-              <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="-184 0" dur="3.6s" repeatCount="indefinite" />
+              <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="-206 0" dur="3.6s" repeatCount="indefinite" />
             </linearGradient>
           </defs>
-          <text x="92" y="48" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="52" font-weight="800" letter-spacing="-1.6" fill="#ffffff" stroke="url(#alestaRgbStroke)" stroke-width="3.6" stroke-linejoin="round" paint-order="stroke fill">Alesta</text>
+          <text x="103" y="56" text-anchor="middle" font-family="'Outfit', sans-serif" font-size="64" font-weight="400" letter-spacing="1" fill="#ffffff" stroke="url(#alestaRgbStroke)" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke fill">Alesta</text>
         </svg>
         <span class="services-clean">Services</span>
       </h1>
