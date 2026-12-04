@@ -39,7 +39,7 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #07080b;
@@ -106,67 +106,29 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
 
     /* Ortalanmış Sade Hero */
     .hero {
-      min-height: 52vh;
+      min-height: 46vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 64px 0 48px;
-    }
-
-    .status-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      height: 28px;
-      padding: 0 12px;
-      border-radius: 99px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.24);
-      color: #6ee7b7;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 22px;
-    }
-
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--green);
+      padding: 58px 0 42px;
     }
 
     .hero-title {
       margin: 0;
-      font-family: 'Outfit', var(--font-sans);
-      font-size: clamp(44px, 8.5vw, 72px);
-      font-weight: 300;
-      letter-spacing: 0.01em;
-      line-height: 1.1;
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
+      width: 100%;
+      display: flex;
       justify-content: center;
-      flex-wrap: wrap;
-      gap: 14px;
+      align-items: center;
     }
 
-    /* Alesta — ince Outfit font, içi saf beyaz, etrafında ince keskin RGB şerit */
-    .alesta-svg {
-      display: inline-block;
-      height: 1.14em;
-      width: auto;
+    /* Tek satırda tam hizalı, ince büyük el yazısı (Sacramento) başlık */
+    .hero-brand-svg {
+      width: min(100%, 560px);
+      height: auto;
       overflow: visible;
-      vertical-align: middle;
-    }
-
-    .services-clean {
-      display: inline-block;
-      font-family: 'Outfit', var(--font-sans);
-      color: #e2e8f0;
-      font-weight: 300;
-      letter-spacing: 0.015em;
+      display: block;
     }
 
     .hero-sub {
@@ -777,24 +739,23 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
 <body>
   <div class="wrap">
     <header class="hero">
-      <div class="status-chip"><span class="status-dot"></span>Tüm Servisler Çevrimiçi · ${ENDPOINTS.length} API</div>
-
-      <h1 class="hero-title">
-        <svg class="alesta-svg" viewBox="0 0 206 72" aria-label="Alesta">
+      <h1 class="hero-title" aria-label="Alesta Services">
+        <svg class="hero-brand-svg" viewBox="0 0 560 116" role="img" aria-label="Alesta Services">
           <defs>
-            <linearGradient id="alestaRgbStroke" x1="0" y1="0" x2="206" y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat">
+            <linearGradient id="alestaRgbStroke" x1="0" y1="0" x2="260" y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat">
               <stop offset="0%" stop-color="#ff2e7e" />
               <stop offset="20%" stop-color="#38bdf8" />
               <stop offset="40%" stop-color="#10b981" />
               <stop offset="60%" stop-color="#f59e0b" />
               <stop offset="80%" stop-color="#8b5cf6" />
               <stop offset="100%" stop-color="#ff2e7e" />
-              <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="-206 0" dur="3.6s" repeatCount="indefinite" />
+              <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="-260 0" dur="4s" repeatCount="indefinite" />
             </linearGradient>
           </defs>
-          <text x="103" y="56" text-anchor="middle" font-family="'Outfit', sans-serif" font-size="64" font-weight="400" letter-spacing="1" fill="#ffffff" stroke="url(#alestaRgbStroke)" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke fill">Alesta</text>
+          <text x="280" y="84" text-anchor="middle" font-family="'Sacramento', cursive" font-size="88" font-weight="400">
+            <tspan fill="#ffffff" stroke="url(#alestaRgbStroke)" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke fill">Alesta</tspan><tspan fill="#e2e8f0" dx="18">Services</tspan>
+          </text>
         </svg>
-        <span class="services-clean">Services</span>
       </h1>
 
       <p class="hero-sub">Discord botları ve web projeleri için anahtarsız, ücretsiz ve hızlı Türkçe JSON &amp; PNG görsel API servisleri.</p>
