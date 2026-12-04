@@ -439,59 +439,58 @@ app.get('/', (req, res) => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>${API_TITLE} — Türkçe REST &amp; PNG API</title>
+  <title>${API_TITLE} — API Dokümantasyonu</title>
   <meta name="description" content="Discord botları ve web uygulamaları için ${ENDPOINTS.length} Türkçe REST ve doğrudan PNG görsel API servisi." />
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="apple-touch-icon" href="logo.jpg" />
   <meta property="og:title" content="${API_TITLE} — API Dokümantasyonu" />
-  <meta property="og:description" content="Discord botları ve web projeleri için JSON ve doğrudan PNG görsel API servisleri." />
+  <meta property="og:description" content="Discord botları ve web projeleri için JSON ve PNG API servisleri." />
   <meta property="og:image" content="${BASE_URL}/banner.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700;6..72,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #ffffff;
-      --surface: #ffffff;
-      --surface-soft: #f7f8fa;
-      --ink: #0f1115;
-      --ink-muted: #525866;
-      --ink-dim: #868c98;
-      --blue: #0018f9;
-      --blue-hover: #0012cc;
-      --blue-soft: rgba(0, 24, 249, 0.08);
-      --lime: #a3f73e;
-      --lime-soft: #e9fcd0;
-      --border: #e4e6ec;
-      --border-ink: #111111;
-      --code-bg: #0f1117;
-      --green: #16a34a;
-      --red: #dc2626;
-      --amber: #d97706;
-      --radius: 10px;
+      --bg: #111318;
+      --surface: #181b22;
+      --surface-2: #1f232c;
+      --code-bg: #0c0e12;
+      --border: #262b36;
+      --border-hover: #384050;
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.12);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.12);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.12);
+      --radius: 8px;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
-      --font-serif: 'Newsreader', Georgia, serif;
-      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html {
       scroll-behavior: smooth;
       -webkit-text-size-adjust: 100%;
+      color-scheme: dark;
     }
 
     body {
       margin: 0;
       padding: 0;
       background-color: var(--bg);
-      color: var(--ink);
+      color: var(--text);
       font-family: var(--font-sans);
-      font-size: 15px;
+      font-size: 14.5px;
       line-height: 1.6;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
@@ -513,24 +512,9 @@ app.get('/', (req, res) => {
 
     .container {
       width: 100%;
-      max-width: 1140px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 0 16px;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) rotate(-2deg); }
-      50% { transform: translateY(-6px) rotate(-2deg); }
-    }
-
-    @keyframes floatSlowRight {
-      0%, 100% { transform: translateY(0px) rotate(2deg); }
-      50% { transform: translateY(-5px) rotate(2deg); }
     }
 
     @keyframes shimmer {
@@ -538,85 +522,70 @@ app.get('/', (req, res) => {
       100% { transform: translateX(250%); }
     }
 
-    .reveal {
-      animation: fadeUp 0.6s var(--ease) both;
-    }
-
     /* Header */
     .site-header {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid transparent;
-      transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
-    }
-
-    .site-header.scrolled {
-      border-bottom-color: var(--border);
-      box-shadow: 0 4px 20px rgba(15, 17, 21, 0.04);
+      background: rgba(17, 19, 24, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
 
     .header-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 68px;
+      height: 58px;
       gap: 12px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       min-width: 0;
       flex: 1;
       overflow: hidden;
     }
 
-    .brand-mark {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: var(--blue);
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--border);
       flex-shrink: 0;
     }
 
     .brand-name {
-      font-family: var(--font-sans);
-      font-weight: 700;
-      font-size: 16px;
-      letter-spacing: -0.025em;
+      font-weight: 600;
+      font-size: 14.5px;
+      letter-spacing: -0.015em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: var(--ink);
     }
 
     .nav-desktop {
       display: none;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     .nav-link {
-      padding: 8px 12px;
+      padding: 6px 11px;
       border-radius: 6px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 500;
-      color: var(--ink);
-      transition: color 0.16s var(--ease), background-color 0.16s var(--ease);
+      color: var(--text-muted);
+      transition: color 0.15s, background-color 0.15s;
     }
 
     .nav-link:hover {
-      color: var(--blue);
-      background: var(--surface-soft);
+      color: var(--text);
+      background: var(--surface-2);
     }
 
     .header-actions {
@@ -630,20 +599,19 @@ app.get('/', (req, res) => {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      height: 38px;
+      height: 34px;
       padding: 0 10px;
       border-radius: 6px;
       border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--ink-muted);
-      font-size: 13px;
-      font-weight: 500;
-      transition: border-color 0.18s var(--ease), color 0.18s var(--ease);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      transition: border-color 0.15s, color 0.15s;
     }
 
     .cmd-trigger:hover {
-      border-color: var(--ink);
-      color: var(--ink);
+      border-color: var(--border-hover);
+      color: var(--text);
     }
 
     .cmd-trigger-label { display: none; }
@@ -653,125 +621,50 @@ app.get('/', (req, res) => {
       padding: 1px 5px;
       border-radius: 4px;
       border: 1px solid var(--border);
-      background: var(--surface-soft);
+      background: var(--bg);
       font-family: var(--font-mono);
       font-size: 10px;
-      color: var(--ink-muted);
+      color: var(--text-dim);
     }
 
-    .btn-nav-link {
-      display: none;
-      padding: 8px 12px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--ink);
-      transition: color 0.16s;
-    }
-
-    .btn-nav-link:hover {
-      color: var(--blue);
-    }
-
-    .btn-blue {
+    .btn-header {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      min-height: 40px;
-      padding: 0 18px;
-      border-radius: 6px;
-      background: var(--blue);
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 600;
-      transition: background-color 0.18s var(--ease), transform 0.15s var(--ease), box-shadow 0.18s var(--ease);
-      white-space: nowrap;
-    }
-
-    .btn-blue:hover {
-      background: var(--blue-hover);
-      box-shadow: 0 6px 18px rgba(0, 24, 249, 0.22);
-    }
-
-    .btn-blue:active {
-      transform: scale(0.97);
-    }
-
-    .btn-outline-blue {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      min-height: 40px;
-      padding: 0 18px;
-      border-radius: 6px;
-      background: #ffffff;
-      border: 1.5px solid var(--blue);
-      color: var(--blue);
-      font-size: 14px;
-      font-weight: 600;
-      transition: background-color 0.18s var(--ease), transform 0.15s var(--ease);
-      white-space: nowrap;
-    }
-
-    .btn-outline-blue:hover {
-      background: var(--blue-soft);
-    }
-
-    .btn-outline-blue:active {
-      transform: scale(0.97);
-    }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 38px;
+      height: 34px;
       padding: 0 12px;
       border-radius: 6px;
-      background: var(--bg);
       border: 1px solid var(--border);
-      color: var(--ink);
+      background: var(--surface);
+      color: var(--text);
       font-size: 13px;
       font-weight: 500;
-      transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease), transform 0.15s var(--ease);
-      white-space: nowrap;
+      transition: border-color 0.15s, background-color 0.15s;
     }
 
-    .btn-secondary:hover {
-      border-color: var(--ink);
-      background: var(--surface-soft);
-    }
-
-    .btn-secondary:active {
-      transform: scale(0.97);
-    }
-
-    .btn-secondary.copied {
-      border-color: var(--green);
-      color: var(--green);
+    .btn-header:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-2);
     }
 
     .btn-menu {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       border-radius: 6px;
       border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--ink);
+      background: var(--surface);
+      color: var(--text);
     }
 
     .mobile-nav-wrap {
       display: grid;
       grid-template-rows: 0fr;
       opacity: 0;
-      transition: grid-template-rows 0.28s var(--ease), opacity 0.22s var(--ease);
+      transition: grid-template-rows 0.24s var(--ease), opacity 0.2s var(--ease);
       border-top: 1px solid transparent;
-      background: #ffffff;
     }
 
     .mobile-nav-wrap.open {
@@ -784,265 +677,175 @@ app.get('/', (req, res) => {
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 2px;
       padding: 0 16px;
     }
 
     .mobile-nav-wrap.open .mobile-nav-inner {
-      padding: 10px 16px 16px;
+      padding: 10px 16px 14px;
     }
 
     .mobile-nav-inner a {
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-radius: 6px;
       font-size: 14px;
-      font-weight: 600;
-      color: var(--ink);
+      font-weight: 500;
+      color: var(--text-muted);
     }
 
     .mobile-nav-inner a:hover,
     .mobile-nav-inner a:active {
-      background: var(--surface-soft);
-      color: var(--blue);
+      background: var(--surface-2);
+      color: var(--text);
     }
 
-    /* Editorial Hero */
-    .hero {
-      padding: 40px 0 48px;
-      text-align: center;
+    /* Intro / Base URL */
+    .intro {
+      padding: 36px 0 32px;
       border-bottom: 1px solid var(--border);
-      overflow: hidden;
     }
 
-    .hero-title {
-      font-family: var(--font-serif);
+    .intro-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .intro h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 4vw, 32px);
       font-weight: 700;
-      font-size: clamp(34px, 6.2vw, 62px);
-      line-height: 1.08;
       letter-spacing: -0.025em;
-      color: var(--ink);
-      max-width: 780px;
-      margin: 0 auto 18px;
+      line-height: 1.2;
     }
 
-    .hero-sub {
-      max-width: 580px;
-      margin: 0 auto 28px;
-      font-size: 15.5px;
-      line-height: 1.65;
-      color: var(--ink-muted);
+    .intro p {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 600px;
+      font-size: 14.5px;
     }
 
-    .hero-cta-row {
+    .base-url-box {
       display: flex;
       flex-direction: column;
-      align-items: stretch;
-      justify-content: center;
-      gap: 10px;
-      max-width: 400px;
-      margin: 0 auto 36px;
-    }
-
-    /* Hero Visual Stage (Inspired by Zubaz Phone + Floating Badges) */
-    .hero-stage {
-      position: relative;
-      max-width: 920px;
-      margin: 0 auto;
-      padding-top: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .hero-arrow {
-      display: none;
-    }
-
-    .badge-lime {
-      display: inline-flex;
-      align-items: center;
       gap: 8px;
-      padding: 9px 14px;
-      background: var(--lime);
-      color: var(--ink);
-      border: 1.5px solid var(--border-ink);
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 4px 4px 0 var(--border-ink);
+      padding: 6px;
+      max-width: 600px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
     }
 
-    .badge-lime-icon {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--ink);
-      color: var(--lime);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .badge-card-white {
-      display: inline-flex;
+    .base-url-text {
+      display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 14px;
-      background: #ffffff;
-      color: var(--ink);
-      border: 1.5px solid var(--border-ink);
-      border-radius: 10px;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
       font-size: 13px;
-      font-weight: 600;
-      box-shadow: 4px 4px 0 var(--border-ink);
-    }
-
-    .hero-device {
-      width: 100%;
-      max-width: 390px;
-      background: var(--blue);
-      color: #ffffff;
-      border: 3px solid var(--border-ink);
-      border-radius: 26px;
-      padding: 18px;
-      text-align: left;
-      box-shadow: 8px 8px 0 var(--border-ink);
-    }
-
-    .device-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      font-family: var(--font-mono);
-      opacity: 0.85;
-      margin-bottom: 14px;
-    }
-
-    .device-pill {
-      width: 68px;
-      height: 16px;
-      border-radius: 999px;
-      background: var(--border-ink);
-      margin: 0 auto;
-    }
-
-    .device-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      opacity: 0.78;
-      margin-bottom: 4px;
-    }
-
-    .device-stat {
-      font-family: var(--font-serif);
-      font-size: 30px;
-      font-weight: 700;
-      line-height: 1.1;
-      margin-bottom: 14px;
-    }
-
-    .device-url-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 10px;
-      margin-bottom: 12px;
-    }
-
-    .device-url-text {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: #ffffff;
+      color: var(--text);
+      min-width: 0;
       overflow-x: auto;
       white-space: nowrap;
       scrollbar-width: none;
     }
 
-    .device-url-text::-webkit-scrollbar { display: none; }
+    .base-url-text::-webkit-scrollbar { display: none; }
 
-    .device-copy-btn {
-      padding: 5px 10px;
-      border-radius: 6px;
-      background: var(--lime);
-      color: var(--ink);
+    .base-url-label {
+      color: var(--text-dim);
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 600;
+      user-select: none;
       flex-shrink: 0;
-      transition: transform 0.12s;
     }
 
-    .device-copy-btn:active { transform: scale(0.95); }
-
-    .device-mini-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .device-mini-item {
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 8px;
-      padding: 8px;
-      text-align: center;
-    }
-
-    .device-mini-item strong {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .device-mini-item span {
-      font-size: 10.5px;
-      opacity: 0.8;
-    }
-
-    .floating-badges-mobile {
+    .intro-meta {
       display: flex;
       flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .intro-meta strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 16px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    .btn-secondary.copied {
+      border-color: rgba(34, 197, 94, 0.5);
+      color: var(--green);
     }
 
     /* Sections */
     .section {
-      padding: 48px 0;
+      padding: 36px 0;
       border-bottom: 1px solid var(--border);
     }
 
-    .section-soft {
-      background: var(--surface-soft);
-    }
+    .section:last-of-type { border-bottom: none; }
 
     .section-head {
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      margin-bottom: 24px;
+      gap: 14px;
+      margin-bottom: 18px;
     }
 
     .section-title {
       margin: 0;
-      font-family: var(--font-serif);
-      font-size: clamp(24px, 4vw, 32px);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
     }
 
     .section-sub {
-      margin: 6px 0 0;
-      font-size: 14.5px;
-      color: var(--ink-muted);
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
     }
 
     /* Search & Filter */
@@ -1056,39 +859,34 @@ app.get('/', (req, res) => {
       left: 12px;
       top: 50%;
       transform: translateY(-50%);
-      color: var(--ink-dim);
+      color: var(--text-dim);
       pointer-events: none;
     }
 
     .input-field {
       width: 100%;
-      min-height: 44px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      background: #ffffff;
-      border: 1.5px solid var(--border);
-      color: var(--ink);
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
       font-size: 16px;
       outline: none;
-      transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+      transition: border-color 0.15s;
     }
 
-    .input-field::placeholder { color: var(--ink-dim); }
-
-    .input-field:focus {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px var(--blue-soft);
-    }
-
-    .search-input { padding-left: 38px; }
+    .input-field::placeholder { color: var(--text-dim); }
+    .input-field:focus { border-color: var(--accent); }
+    .search-input { padding-left: 36px; }
 
     .tabs-scroll {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       overflow-x: auto;
       padding-bottom: 4px;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
@@ -1099,28 +897,29 @@ app.get('/', (req, res) => {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      min-height: 38px;
-      padding: 0 14px;
+      min-height: 34px;
+      padding: 0 12px;
       border-radius: 6px;
-      background: #ffffff;
+      background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--ink-muted);
-      font-size: 13px;
-      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: all 0.18s var(--ease);
+      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
     }
 
     .cat-btn:hover {
-      border-color: var(--ink);
-      color: var(--ink);
+      border-color: var(--border-hover);
+      color: var(--text);
     }
 
     .cat-btn.active {
-      background: var(--blue);
-      border-color: var(--blue);
+      background: var(--accent);
+      border-color: var(--accent);
       color: #ffffff;
+      font-weight: 600;
     }
 
     .cat-count {
@@ -1132,26 +931,25 @@ app.get('/', (req, res) => {
     .endpoint-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 14px;
+      gap: 12px;
     }
 
     .endpoint-card {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
-      padding: 20px;
-      background: #ffffff;
-      border: 1.5px solid var(--border);
+      gap: 12px;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
       min-width: 0;
-      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
+      transition: border-color 0.15s, background-color 0.15s;
     }
 
     .endpoint-card:hover {
-      border-color: var(--border-ink);
-      box-shadow: 4px 4px 0 var(--border-ink);
-      transform: translate(-1px, -1px);
+      border-color: var(--border-hover);
+      background: #1b1f27;
     }
 
     .endpoint-card.hidden { display: none; }
@@ -1171,70 +969,67 @@ app.get('/', (req, res) => {
     }
 
     .method-badge {
-      padding: 2px 8px;
-      border-radius: 5px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--lime);
-      border: 1px solid var(--border-ink);
-      color: var(--ink);
-    }
-
-    .type-badge {
-      padding: 2px 8px;
-      border-radius: 5px;
+      padding: 2px 6px;
+      border-radius: 4px;
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 600;
-      background: var(--blue-soft);
-      color: var(--blue);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .type-badge {
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--accent-soft);
+      color: #60a5fa;
     }
 
     .new-badge {
-      padding: 2px 7px;
-      border-radius: 5px;
+      padding: 2px 6px;
+      border-radius: 4px;
       font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      background: var(--ink);
-      color: #ffffff;
+      font-weight: 600;
+      background: var(--amber-soft);
+      color: var(--amber);
     }
 
     .cat-tag {
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--ink-dim);
+      font-size: 11px;
+      color: var(--text-dim);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 150px;
+      max-width: 140px;
     }
 
     .ep-path {
       font-family: var(--font-mono);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
-      color: var(--ink);
+      color: var(--text);
       word-break: break-word;
       margin: 0;
     }
 
     .ep-desc {
-      margin: 6px 0 0;
-      font-size: 13.5px;
-      color: var(--ink-muted);
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
       line-height: 1.5;
     }
 
     .ep-params {
-      padding: 10px 12px;
-      background: var(--surface-soft);
+      padding: 8px 10px;
+      background: var(--code-bg);
       border: 1px solid var(--border);
-      border-radius: 7px;
+      border-radius: 6px;
       font-family: var(--font-mono);
       font-size: 11.5px;
-      color: var(--ink-muted);
+      color: var(--text-muted);
       word-break: break-word;
     }
 
@@ -1242,74 +1037,73 @@ app.get('/', (req, res) => {
       display: block;
       font-family: var(--font-sans);
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-dim);
-      margin-bottom: 3px;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+      margin-bottom: 2px;
     }
 
     .card-actions {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding-top: 12px;
+      padding-top: 10px;
       border-top: 1px solid var(--border);
     }
 
     .btn-test {
       flex: 1;
-      min-height: 38px;
+      min-height: 36px;
       padding: 0 12px;
       border-radius: 6px;
-      background: var(--blue);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 500;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: background-color 0.16s var(--ease), transform 0.14s var(--ease);
+      transition: background-color 0.15s, border-color 0.15s;
     }
 
-    .btn-test:hover { background: var(--blue-hover); }
-    .btn-test:active { transform: scale(0.97); }
+    .btn-test:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
 
     .empty-state {
       display: none;
-      padding: 36px 16px;
+      padding: 32px 16px;
       text-align: center;
-      color: var(--ink-muted);
-      background: #ffffff;
-      border: 1.5px dashed var(--border);
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
       border-radius: var(--radius);
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
     /* Test Console */
     .console-card {
       position: relative;
       overflow: hidden;
-      background: #ffffff;
-      border: 1.5px solid var(--border-ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      box-shadow: 6px 6px 0 var(--border-ink);
+      gap: 12px;
     }
 
     .console-progress {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
+      top: 0; left: 0; right: 0;
+      height: 2px;
       overflow: hidden;
       opacity: 0;
-      transition: opacity 0.2s;
     }
 
     .console-progress.active { opacity: 1; }
@@ -1319,47 +1113,32 @@ app.get('/', (req, res) => {
       display: block;
       width: 40%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, var(--blue), transparent);
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
       animation: shimmer 1.1s infinite linear;
     }
 
     .console-header {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .status-badge {
       display: inline-flex;
       align-items: center;
       align-self: flex-start;
-      padding: 4px 10px;
-      border-radius: 6px;
+      padding: 4px 9px;
+      border-radius: 5px;
       font-family: var(--font-mono);
       font-size: 12px;
-      font-weight: 600;
-      background: var(--surface-soft);
+      background: var(--code-bg);
       border: 1px solid var(--border);
-      color: var(--ink-muted);
+      color: var(--text-muted);
     }
 
-    .status-badge.ok {
-      color: var(--green);
-      border-color: rgba(22, 163, 74, 0.35);
-      background: rgba(22, 163, 74, 0.08);
-    }
-
-    .status-badge.err {
-      color: var(--red);
-      border-color: rgba(220, 38, 38, 0.35);
-      background: rgba(220, 38, 38, 0.08);
-    }
-
-    .status-badge.loading {
-      color: var(--blue);
-      border-color: rgba(0, 24, 249, 0.3);
-      background: var(--blue-soft);
-    }
+    .status-badge.ok { color: var(--green); border-color: rgba(34, 197, 94, 0.35); background: var(--green-soft); }
+    .status-badge.err { color: var(--red); border-color: rgba(239, 68, 68, 0.35); background: var(--red-soft); }
+    .status-badge.loading { color: var(--amber); border-color: rgba(245, 158, 11, 0.35); background: var(--amber-soft); }
 
     .console-bar {
       display: flex;
@@ -1369,7 +1148,8 @@ app.get('/', (req, res) => {
 
     .console-url-input {
       font-family: var(--font-mono);
-      font-size: 14px;
+      font-size: 13.5px;
+      background: var(--code-bg);
     }
 
     .output-toolbar {
@@ -1378,71 +1158,70 @@ app.get('/', (req, res) => {
       justify-content: space-between;
       gap: 8px;
       font-size: 12px;
-      color: var(--ink-muted);
+      color: var(--text-muted);
       font-family: var(--font-mono);
     }
 
     .image-preview {
       display: none;
-      padding: 16px;
+      padding: 14px;
       background: var(--code-bg);
-      border-radius: 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
       text-align: center;
       overflow-x: auto;
     }
 
-    .image-preview.visible {
-      display: block;
-      animation: fadeUp 0.28s var(--ease) both;
-    }
+    .image-preview.visible { display: block; }
 
     .image-preview img,
     .image-preview svg {
       max-width: 100%;
       height: auto;
-      border-radius: 7px;
+      border-radius: 6px;
       display: inline-block;
     }
 
     pre.code-output {
       margin: 0;
-      padding: 16px;
+      padding: 14px;
       background: var(--code-bg);
-      border-radius: 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
       font-family: var(--font-mono);
       font-size: 12.5px;
-      line-height: 1.6;
-      color: #e4e4e7;
+      line-height: 1.55;
+      color: #d1d5db;
       overflow-x: auto;
-      max-height: 420px;
+      max-height: 400px;
       max-width: 100%;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: thin;
-      scrollbar-color: rgba(255,255,255,0.2) transparent;
+      scrollbar-color: var(--border-hover) transparent;
     }
 
     .json-key { color: #93c5fd; }
-    .json-str { color: #a3f73e; }
+    .json-str { color: #86efac; }
     .json-num { color: #fcd34d; }
     .json-bool { color: #fca5a5; }
-    .json-null { color: #a1a1aa; }
+    .json-null { color: #9ca3af; }
 
     /* Code Examples */
     .code-card {
-      background: #ffffff;
-      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .code-tabs {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .code-panel {
@@ -1452,10 +1231,7 @@ app.get('/', (req, res) => {
       min-width: 0;
     }
 
-    .code-panel.active {
-      display: flex;
-      animation: fadeUp 0.25s var(--ease) both;
-    }
+    .code-panel.active { display: flex; }
 
     .code-panel-head {
       display: flex;
@@ -1464,40 +1240,39 @@ app.get('/', (req, res) => {
       gap: 8px;
       flex-wrap: wrap;
       font-size: 13px;
-      color: var(--ink-muted);
+      color: var(--text-muted);
     }
 
     /* Footer */
     .site-footer {
-      padding: 32px 0 40px;
-      background: #ffffff;
-      font-size: 13.5px;
-      color: var(--ink-muted);
+      padding: 24px 0 32px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-dim);
     }
 
     .footer-inner {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       align-items: flex-start;
     }
 
     .footer-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 18px;
+      gap: 16px;
     }
 
-    .footer-links a:hover { color: var(--blue); }
+    .footer-links a:hover { color: var(--text); }
 
-    /* Command Palette Modal */
+    /* Command Palette */
     .cmd-backdrop {
       position: fixed;
       inset: 0;
       z-index: 120;
-      background: rgba(15, 17, 21, 0.45);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: flex-start;
       justify-content: center;
@@ -1508,13 +1283,12 @@ app.get('/', (req, res) => {
 
     .cmd-dialog {
       width: 100%;
-      max-width: 560px;
-      background: #ffffff;
-      border: 2px solid var(--border-ink);
-      border-radius: 12px;
+      max-width: 540px;
+      background: var(--surface);
+      border: 1px solid var(--border-hover);
+      border-radius: 10px;
       overflow: hidden;
-      box-shadow: 8px 8px 0 var(--border-ink);
-      animation: fadeUp 0.22s var(--ease) both;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     }
 
     .cmd-input-row {
@@ -1530,15 +1304,15 @@ app.get('/', (req, res) => {
       background: transparent;
       border: none;
       outline: none;
-      color: var(--ink);
+      color: var(--text);
       font-size: 16px;
       min-width: 0;
     }
 
-    .cmd-input::placeholder { color: var(--ink-dim); }
+    .cmd-input::placeholder { color: var(--text-dim); }
 
     .cmd-list {
-      max-height: 340px;
+      max-height: 320px;
       overflow-y: auto;
       padding: 6px;
     }
@@ -1549,16 +1323,13 @@ app.get('/', (req, res) => {
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 10px 12px;
-      border-radius: 7px;
+      padding: 9px 12px;
+      border-radius: 6px;
       text-align: left;
-      transition: background-color 0.12s;
     }
 
     .cmd-item:hover,
-    .cmd-item.selected {
-      background: var(--surface-soft);
-    }
+    .cmd-item.selected { background: var(--surface-2); }
 
     .cmd-item-left {
       min-width: 0;
@@ -1571,22 +1342,22 @@ app.get('/', (req, res) => {
       font-family: var(--font-mono);
       font-size: 13px;
       font-weight: 600;
-      color: var(--ink);
+      color: var(--text);
     }
 
     .cmd-item-desc {
       font-size: 12px;
-      color: var(--ink-muted);
+      color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .cmd-empty {
-      padding: 24px 12px;
+      padding: 20px 12px;
       text-align: center;
       font-size: 13px;
-      color: var(--ink-dim);
+      color: var(--text-dim);
     }
 
     /* Toast */
@@ -1594,20 +1365,20 @@ app.get('/', (req, res) => {
       position: fixed;
       bottom: 20px;
       left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: var(--ink);
-      color: #ffffff;
-      padding: 10px 16px;
-      border-radius: 8px;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-hover);
+      padding: 8px 14px;
+      border-radius: 6px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+      transition: opacity 0.18s, transform 0.18s;
       z-index: 150;
       max-width: calc(100vw - 32px);
       text-align: center;
-      box-shadow: 0 12px 30px rgba(15, 17, 21, 0.25);
     }
 
     .toast.show {
@@ -1615,15 +1386,14 @@ app.get('/', (req, res) => {
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Responsive Breakpoints */
     @media (min-width: 640px) {
       .container { padding: 0 24px; }
       .cmd-trigger-label, .kbd { display: inline-flex; }
 
-      .hero-cta-row {
+      .base-url-box {
         flex-direction: row;
         align-items: center;
-        max-width: none;
+        justify-content: space-between;
       }
 
       .section-head {
@@ -1632,7 +1402,7 @@ app.get('/', (req, res) => {
         justify-content: space-between;
       }
 
-      .search-wrap { width: 310px; }
+      .search-wrap { width: 300px; }
 
       .endpoint-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1660,42 +1430,7 @@ app.get('/', (req, res) => {
 
     @media (min-width: 768px) {
       .nav-desktop { display: flex; }
-      .btn-nav-link { display: inline-flex; }
       .btn-menu, .mobile-nav-wrap { display: none !important; }
-      .hero { padding: 64px 0 64px; }
-    }
-
-    @media (min-width: 900px) {
-      .hero-stage {
-        padding: 18px 0 12px;
-      }
-
-      .floating-badges-mobile {
-        display: block;
-      }
-
-      .hero-arrow {
-        display: block;
-        position: absolute;
-        left: 24px;
-        top: -10px;
-        color: var(--ink);
-        pointer-events: none;
-      }
-
-      .badge-lime-float {
-        position: absolute;
-        left: 36px;
-        top: 96px;
-        animation: floatSlow 5.5s ease-in-out infinite;
-      }
-
-      .badge-white-float {
-        position: absolute;
-        right: 36px;
-        top: 64px;
-        animation: floatSlowRight 6s ease-in-out infinite;
-      }
     }
 
     @media (min-width: 1024px) {
@@ -1703,28 +1438,19 @@ app.get('/', (req, res) => {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
   </style>
 </head>
 <body>
 
-  <header id="siteHeader" class="site-header">
+  <header class="site-header">
     <div class="container header-inner">
       <a href="#" class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
-        </span>
+        <img src="logo.jpg" alt="${API_TITLE}" class="brand-logo" />
         <span class="brand-name">${API_TITLE}</span>
       </a>
 
       <nav class="nav-desktop" aria-label="Ana menü">
-        <a href="#katalog" class="nav-link">API Kataloğu</a>
+        <a href="#katalog" class="nav-link">Katalog</a>
         <a href="#test-alani" class="nav-link">Test Konsolu</a>
         <a href="#rehber" class="nav-link">Kod Örnekleri</a>
       </nav>
@@ -1735,10 +1461,9 @@ app.get('/', (req, res) => {
           <span class="cmd-trigger-label">Ara</span>
           <span class="kbd">⌘K</span>
         </button>
-        <a href="${DISCORD_URL}" target="_blank" rel="noopener" class="btn-nav-link">Discord</a>
-        <a href="#katalog" class="btn-blue">Başla</a>
+        <a href="${DISCORD_URL}" target="_blank" rel="noopener" class="btn-header">Discord</a>
         <button id="mobileMenuBtn" class="btn-menu" onclick="toggleMobileMenu()" aria-label="Menüyü aç" aria-expanded="false">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         </button>
       </div>
     </div>
@@ -1748,90 +1473,48 @@ app.get('/', (req, res) => {
         <a href="#katalog" onclick="closeMobileMenu()">API Kataloğu (${ENDPOINTS.length})</a>
         <a href="#test-alani" onclick="closeMobileMenu()">Canlı Test Konsolu</a>
         <a href="#rehber" onclick="closeMobileMenu()">Kod Örnekleri</a>
-        <a href="${DISCORD_URL}" target="_blank" rel="noopener" onclick="closeMobileMenu()">Discord Topluluğu</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <section class="hero">
+    <section class="intro">
       <div class="container">
-        <div class="reveal">
-          <h1 class="hero-title">Botlarınız için API altyapısını<br/>her zamankinden hızlı yönetin</h1>
-          <p class="hero-sub">
-            ALESTA SYSTEM, Discord botları ve web projeleri için gerçek zamanlı JSON veri servisleri ile doğrudan PNG görsel kartlarını tek bir noktada sunar.
-          </p>
-
-          <div class="hero-cta-row">
-            <a href="#test-alani" class="btn-blue">Canlı Test Konsolunu Aç</a>
-            <a href="#katalog" class="btn-outline-blue">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-              <span>${ENDPOINTS.length} Endpointi İncele</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="hero-stage reveal">
-          <svg class="hero-arrow" width="140" height="82" viewBox="0 0 140 82" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M8 10 C 20 55, 65 65, 82 40 C 92 25, 68 18, 66 36 C 64 56, 98 66, 130 56" />
-            <path d="M120 48 L132 56 L122 66" />
-          </svg>
-
-          <div class="hero-device">
-            <div class="device-top">
-              <span>ALESTA v2.6</span>
-              <div class="device-pill"></div>
-              <span>CORS ON</span>
-            </div>
-
-            <div class="device-label">Aktif Servis Altyapısı</div>
-            <div class="device-stat">${ENDPOINTS.length} Endpoint</div>
-
-            <div class="device-url-box">
-              <div class="device-url-text">${BASE_URL}</div>
-              <button class="device-copy-btn" onclick="copyText('${BASE_URL}', 'Base URL kopyalandı', this)">Kopyala</button>
-            </div>
-
-            <div class="device-mini-grid">
-              <div class="device-mini-item">
-                <strong>JSON</strong>
-                <span>Canlı Veri</span>
-              </div>
-              <div class="device-mini-item">
-                <strong>PNG</strong>
-                <span>Kart Motoru</span>
-              </div>
-              <div class="device-mini-item">
-                <strong>200 OK</strong>
-                <span>Ücretsiz</span>
-              </div>
-            </div>
+        <div class="intro-inner">
+          <div>
+            <h1>${API_TITLE}</h1>
+            <p>Discord botları ve web uygulamaları için Türkçe JSON veri ve PNG görsel servisleri.</p>
           </div>
 
-          <div class="floating-badges-mobile">
-            <div class="badge-lime badge-lime-float">
-              <span class="badge-lime-icon">✓</span>
-              <span>${ENDPOINTS.length} Aktif Endpoint</span>
+          <div class="base-url-box">
+            <div class="base-url-text">
+              <span class="base-url-label">BASE URL</span>
+              <span>${BASE_URL}</span>
             </div>
-            <div class="badge-card-white badge-white-float">
-              <span style="width:10px;height:10px;border-radius:50%;background:var(--green);display:inline-block;"></span>
-              <span>Saf PNG &amp; JSON Hazır</span>
-            </div>
+            <button class="btn-primary" onclick="copyText('${BASE_URL}', 'Base URL kopyalandı', this)">
+              Kopyala
+            </button>
+          </div>
+
+          <div class="intro-meta">
+            <span><strong>${ENDPOINTS.length}</strong> Endpoint</span>
+            <span><strong>JSON &amp; PNG</strong> Çıktı</span>
+            <span><strong>CORS</strong> Açık</span>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="katalog" class="section section-soft">
+    <section id="katalog" class="section">
       <div class="container">
         <div class="section-head">
           <div>
             <h2 class="section-title">API Kataloğu</h2>
-            <p class="section-sub">İhtiyacınız olan servisi seçip canlı test edin veya örnek adresi kopyalayın.</p>
+            <p class="section-sub">Endpoint seçip doğrudan test edebilir veya örnek bağlantıyı kopyalayabilirsiniz.</p>
           </div>
           <div class="search-wrap">
-            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" id="searchInput" class="input-field search-input" placeholder="Endpoint ara (ör. deprem, level)" oninput="applyFilters()" />
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="searchInput" class="input-field search-input" placeholder="Endpoint ara (ör. film, espri, deprem)" oninput="applyFilters()" />
           </div>
         </div>
 
@@ -1853,7 +1536,7 @@ app.get('/', (req, res) => {
           ${ENDPOINTS.map(
             (ep) => `
           <article class="endpoint-card" data-kategori="${escapeHtml(ep.kategori)}" data-search="${escapeHtml((ep.path + ' ' + ep.description + ' ' + (ep.params || '')).toLowerCase())}">
-            <div style="display:flex;flex-direction:column;gap:12px;min-width:0;">
+            <div style="display:flex;flex-direction:column;gap:10px;min-width:0;">
               <div class="card-top">
                 <div class="badge-row">
                   <span class="method-badge">${escapeHtml(ep.method)}</span>
@@ -1878,7 +1561,7 @@ app.get('/', (req, res) => {
               <button class="btn-test" onclick="quickTest('${escapeHtml(ep.example)}', '${ep.type}')">
                 Test Et
               </button>
-              <button class="btn-secondary" onclick="copyText('${escapeHtml(ep.example)}', 'Örnek URL kopyalandı', this)" title="Örnek URL kopyala">
+              <button class="btn-secondary" onclick="copyText('${escapeHtml(ep.example)}', 'Örnek URL kopyalandı', this)">
                 Kopyala
               </button>
             </div>
@@ -1905,20 +1588,20 @@ app.get('/', (req, res) => {
           <div id="consoleProgress" class="console-progress"></div>
 
           <div class="console-header">
-            <span style="font-size:13px;color:var(--ink-muted);font-weight:600;">İstek URL</span>
+            <span style="font-size:13px;color:var(--text-muted);font-weight:500;">İstek URL</span>
             <span id="statusBadge" class="status-badge">Hazır</span>
           </div>
 
           <div class="console-bar">
             <input type="url" id="customUrlInput" class="input-field console-url-input" value="${BASE_URL}/deprem?limit=3" aria-label="Test edilecek API URL" onkeydown="if(event.key==='Enter') sendLiveRequest()" />
-            <button class="btn-blue" onclick="sendLiveRequest()">
+            <button class="btn-primary" onclick="sendLiveRequest()">
               İstek Gönder
             </button>
           </div>
 
           <div class="output-toolbar">
-            <span>Yanıt: <strong id="outputType" style="color:var(--ink);">Bekleniyor</strong></span>
-            <button class="btn-secondary" style="min-height:32px;padding:0 10px;font-size:12px;" onclick="copyOutput(this)">
+            <span>Yanıt: <strong id="outputType" style="color:var(--text);">Bekleniyor</strong></span>
+            <button class="btn-secondary" style="min-height:30px;padding:0 10px;font-size:12px;" onclick="copyOutput(this)">
               Yanıtı Kopyala
             </button>
           </div>
@@ -1932,12 +1615,12 @@ app.get('/', (req, res) => {
       </div>
     </section>
 
-    <section id="rehber" class="section section-soft">
+    <section id="rehber" class="section">
       <div class="container">
         <div class="section-head">
           <div>
             <h2 class="section-title">Kod Örnekleri</h2>
-            <p class="section-sub">Discord.js v14, Python, JavaScript ve cURL ile hızlı entegrasyon.</p>
+            <p class="section-sub">Discord.js v14, Python, JavaScript ve cURL ile kullanım.</p>
           </div>
         </div>
 
@@ -1952,7 +1635,7 @@ app.get('/', (req, res) => {
           <div id="code-discord-js" class="code-panel active">
             <div class="code-panel-head">
               <span>JSON veri çekme ve doğrudan PNG kartı gönderme (Node.js 18+):</span>
-              <button class="btn-secondary" style="min-height:32px;padding:0 10px;font-size:12px;" onclick="copyCode('pre-discord-js', this)">Kodu Kopyala</button>
+              <button class="btn-secondary" style="min-height:30px;padding:0 10px;font-size:12px;" onclick="copyCode('pre-discord-js', this)">Kodu Kopyala</button>
             </div>
             <pre id="pre-discord-js" class="code-output"><code>import { AttachmentBuilder, EmbedBuilder } from 'discord.js';
 
@@ -1977,7 +1660,7 @@ await interaction.followUp({ files: [file] });</code></pre>
           <div id="code-python" class="code-panel">
             <div class="code-panel-head">
               <span>Python requests ile JSON okuma ve PNG kaydetme:</span>
-              <button class="btn-secondary" style="min-height:32px;padding:0 10px;font-size:12px;" onclick="copyCode('pre-python', this)">Kodu Kopyala</button>
+              <button class="btn-secondary" style="min-height:30px;padding:0 10px;font-size:12px;" onclick="copyCode('pre-python', this)">Kodu Kopyala</button>
             </div>
             <pre id="pre-python" class="code-output"><code>import requests
 
@@ -1996,7 +1679,7 @@ with open("karsilama.png", "wb") as f:
           <div id="code-javascript" class="code-panel">
             <div class="code-panel-head">
               <span>Native fetch ile hava durumu verisi çekme:</span>
-              <button class="btn-secondary" style="min-height:32px;padding:0 10px;font-size:12px;" onclick="copyCode('pre-javascript', this)">Kodu Kopyala</button>
+              <button class="btn-secondary" style="min-height:30px;padding:0 10px;font-size:12px;" onclick="copyCode('pre-javascript', this)">Kodu Kopyala</button>
             </div>
             <pre id="pre-javascript" class="code-output"><code>const res = await fetch('${BASE_URL}/hava?sehir=istanbul', {
   signal: AbortSignal.timeout(5000)
@@ -2008,7 +1691,7 @@ console.log(data);</code></pre>
           <div id="code-curl" class="code-panel">
             <div class="code-panel-head">
               <span>Terminal üzerinden JSON ve PNG testi:</span>
-              <button class="btn-secondary" style="min-height:32px;padding:0 10px;font-size:12px;" onclick="copyCode('pre-curl', this)">Kodu Kopyala</button>
+              <button class="btn-secondary" style="min-height:30px;padding:0 10px;font-size:12px;" onclick="copyCode('pre-curl', this)">Kodu Kopyala</button>
             </div>
             <pre id="pre-curl" class="code-output"><code># JSON yanıtı
 curl -s "${BASE_URL}/deprem?limit=1"
@@ -2023,9 +1706,9 @@ curl -s "${BASE_URL}/karsilama?isim=Ali&sunucu=Alesta" -o karsilama.png</code></
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div><strong style="color:var(--ink);">${API_TITLE}</strong> &middot; ${BASE_URL}</div>
+      <div>${API_TITLE} &middot; ${BASE_URL}</div>
       <div class="footer-links">
-        <a href="#katalog">API Kataloğu</a>
+        <a href="#katalog">Katalog</a>
         <a href="#test-alani">Test Konsolu</a>
         <a href="#rehber">Kod Örnekleri</a>
         <a href="${DISCORD_URL}" target="_blank" rel="noopener">Discord</a>
@@ -2036,8 +1719,8 @@ curl -s "${BASE_URL}/karsilama?isim=Ali&sunucu=Alesta" -o karsilama.png</code></
   <div id="cmdBackdrop" class="cmd-backdrop" onclick="if(event.target===this) closeCmd()">
     <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Hızlı endpoint arama">
       <div class="cmd-input-row">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--ink-dim);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="cmdInput" class="cmd-input" placeholder="Endpoint ara ve test et..." oninput="renderCmdList()" onkeydown="handleCmdKey(event)" />
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--text-dim);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="cmdInput" class="cmd-input" placeholder="Endpoint ara..." oninput="renderCmdList()" onkeydown="handleCmdKey(event)" />
         <button class="btn-secondary" style="min-height:28px;padding:0 8px;font-size:11px;" onclick="closeCmd()">ESC</button>
       </div>
       <div id="cmdList" class="cmd-list"></div>
@@ -2054,10 +1737,6 @@ curl -s "${BASE_URL}/karsilama?isim=Ali&sunucu=Alesta" -o karsilama.png</code></
     let rawOutputText = '';
     let cmdIndex = 0;
     let cmdFiltered = ALL_ENDPOINTS;
-
-    window.addEventListener('scroll', () => {
-      document.getElementById('siteHeader').classList.toggle('scrolled', window.scrollY > 8);
-    }, { passive: true });
 
     document.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
