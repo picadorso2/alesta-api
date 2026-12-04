@@ -151,72 +151,55 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
       gap: 12px;
     }
 
-    /* Alesta etrafında dönen ince RGB LED şerit */
-    @keyframes ledSpin {
-      0% { transform: translate(-50%, -50%) rotate(0deg); }
-      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    /* Alesta harflerinin tam etrafında (konturunda) akan ince RGB şerit */
+    @keyframes rgbStrokeFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
     }
 
     .rgb-led {
       position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 3px 18px 5px;
-      border-radius: 12px;
-      overflow: hidden;
+      display: inline-block;
       color: #ffffff;
       z-index: 1;
     }
 
     .rgb-led::before {
-      content: '';
+      content: attr(data-text);
       position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 260px;
-      height: 260px;
-      background: conic-gradient(
-        from 0deg,
-        #ff2e7e 0deg 60deg,
-        #38bdf8 60deg 120deg,
-        #10b981 120deg 180deg,
-        #f59e0b 180deg 240deg,
-        #8b5cf6 240deg 300deg,
-        #ff2e7e 300deg 360deg
-      );
-      animation: ledSpin 3.2s linear infinite;
-      z-index: -2;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(90deg, #ff2e7e, #38bdf8, #10b981, #f59e0b, #8b5cf6, #ff2e7e);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 4px transparent;
+      animation: rgbStrokeFlow 3.5s linear infinite;
+      pointer-events: none;
     }
 
     .rgb-led::after {
-      content: '';
+      content: attr(data-text);
       position: absolute;
-      inset: 2px;
-      border-radius: 10px;
-      background: #090b10;
-      z-index: -1;
-    }
-
-    /* Services yazısının içinde dolanan siyah noktalar */
-    @keyframes dotsFlow {
-      0% { background-position: 0 0, 6px 6px; }
-      100% { background-position: 24px 12px, 30px 18px; }
-    }
-
-    .services-dots {
-      display: inline-block;
-      color: transparent;
-      background-color: #f8fafc;
-      background-image:
-        radial-gradient(circle, #07080b 2.2px, transparent 2.5px),
-        radial-gradient(circle, #07080b 1.7px, transparent 2px);
-      background-size: 12px 12px;
-      background-position: 0 0, 6px 6px;
+      inset: 0;
+      z-index: -2;
+      background: linear-gradient(90deg, #ff2e7e, #38bdf8, #10b981, #f59e0b, #8b5cf6, #ff2e7e);
+      background-size: 200% 100%;
       -webkit-background-clip: text;
       background-clip: text;
-      -webkit-text-stroke: 1px rgba(255, 255, 255, 0.25);
-      animation: dotsFlow 2.4s linear infinite;
+      color: transparent;
+      -webkit-text-stroke: 7px transparent;
+      filter: blur(8px);
+      opacity: 0.45;
+      animation: rgbStrokeFlow 3.5s linear infinite;
+      pointer-events: none;
+    }
+
+    .services-clean {
+      display: inline-block;
+      color: #cbd5e1;
+      font-weight: 700;
     }
 
     .hero-sub {
@@ -830,8 +813,8 @@ export function renderPortalHtml({ API_TITLE, BASE_URL, DISCORD_URL, ENDPOINTS }
       <div class="status-chip"><span class="status-dot"></span>Tüm Servisler Çevrimiçi · ${ENDPOINTS.length} API</div>
 
       <h1 class="hero-title">
-        <span class="rgb-led">Alesta</span>
-        <span class="services-dots">Services</span>
+        <span class="rgb-led" data-text="Alesta">Alesta</span>
+        <span class="services-clean">Services</span>
       </h1>
 
       <p class="hero-sub">Discord botları ve web projeleri için anahtarsız, ücretsiz ve hızlı Türkçe JSON &amp; PNG görsel API servisleri.</p>
